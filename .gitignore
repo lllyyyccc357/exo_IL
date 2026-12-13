@@ -1,0 +1,26 @@
+# Python / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+.venvs/
+test/.venv/
+build/
+dist/
+
+# Local agent / tool metadata
+.agents/
+.aws/
+.codex/
+
+# Runtime recordings & backups
+exo_recordings/
+rpi_archive/
+
+# Large binary archives, model weights, and vendored SDK binaries
+exo_IL_handoff_20261211.zip
+test/yolo/weights/*.pt
+test/yolo/weights/*.onnx
+third_party/

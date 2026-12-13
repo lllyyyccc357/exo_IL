@@ -1,0 +1,226 @@
+{
+  "implementation": "Milestone 1 synthetic baseline; no trained weights or hardware validation",
+  "aggregate": {
+    "trial_count": 12,
+    "non_stair_trial_count": 4,
+    "non_stair_false_trigger_rate": 0.0,
+    "mean_abs_first_step_error_ns": 77500000.0,
+    "missed_first_steps": 0,
+    "unexpected_abs_torque_nm_s": 0.015934771200000013
+  },
+  "acceptance": {
+    "passed": true,
+    "checks": {
+      "left_lead_stair:finite_bounded": true,
+      "left_lead_stair:slew": true,
+      "left_lead_stair:ready": true,
+      "left_lead_stair:prepare_zero": true,
+      "left_lead_stair:no_false_trigger": true,
+      "left_lead_stair:first_step": true,
+      "right_lead_stair:finite_bounded": true,
+      "right_lead_stair:slew": true,
+      "right_lead_stair:ready": true,
+      "right_lead_stair:prepare_zero": true,
+      "right_lead_stair:no_false_trigger": true,
+      "right_lead_stair:first_step": true,
+      "emergency_stop:finite_bounded": true,
+      "emergency_stop:slew": true,
+      "emergency_stop:ready": true,
+      "emergency_stop:prepare_zero": true,
+      "emergency_stop:no_false_trigger": true,
+      "emergency_stop:first_step": true,
+      "emergency_stop:withdraw_0": true,
+      "left_turn:finite_bounded": true,
+      "left_turn:slew": true,
+      "left_turn:ready": true,
+      "left_turn:prepare_zero": true,
+      "left_turn:no_false_trigger": true,
+      "left_turn:first_step": true,
+      "right_turn:finite_bounded": true,
+      "right_turn:slew": true,
+      "right_turn:ready": true,
+      "right_turn:prepare_zero": true,
+      "right_turn:no_false_trigger": true,
+      "right_turn:first_step": true,
+      "pass_by:finite_bounded": true,
+      "pass_by:slew": true,
+      "pass_by:ready": true,
+      "pass_by:prepare_zero": true,
+      "pass_by:no_false_trigger": true,
+      "pass_by:first_step": true,
+      "visual_occlusion:finite_bounded": true,
+      "visual_occlusion:slew": true,
+      "visual_occlusion:ready": true,
+      "visual_occlusion:prepare_zero": true,
+      "visual_occlusion:no_false_trigger": true,
+      "visual_occlusion:first_step": true,
+      "visual_freeze:finite_bounded": true,
+      "visual_freeze:slew": true,
+      "visual_freeze:ready": true,
+      "visual_freeze:prepare_zero": true,
+      "visual_freeze:no_false_trigger": true,
+      "visual_freeze:first_step": true,
+      "handheld_withdraw:finite_bounded": true,
+      "handheld_withdraw:slew": true,
+      "handheld_withdraw:ready": true,
+      "handheld_withdraw:prepare_zero": true,
+      "handheld_withdraw:no_false_trigger": true,
+      "handheld_withdraw:first_step": true,
+      "handheld_withdraw:withdraw_0": true,
+      "withdraw_recover:finite_bounded": true,
+      "withdraw_recover:slew": true,
+      "withdraw_recover:ready": true,
+      "withdraw_recover:prepare_zero": true,
+      "withdraw_recover:no_false_trigger": true,
+      "withdraw_recover:first_step": true,
+      "withdraw_recover:withdraw_0": true,
+      "imu_dropout:finite_bounded": true,
+      "imu_dropout:slew": true,
+      "imu_dropout:ready": true,
+      "imu_dropout:prepare_zero": true,
+      "imu_dropout:no_false_trigger": true,
+      "imu_dropout:first_step": true,
+      "slow_timeout:finite_bounded": true,
+      "slow_timeout:slew": true,
+      "slow_timeout:ready": true,
+      "slow_timeout:prepare_zero": true,
+      "slow_timeout:no_false_trigger": true,
+      "slow_timeout:first_step": true,
+      "recovery:new_plan": true,
+      "imu_dropout:watchdog_zero": true,
+      "slow_timeout:watchdog_zero": true
+    },
+    "failed": []
+  },
+  "scenarios": {
+    "left_lead_stair": {
+      "first_step_error_ns": 0,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 8.154411034624955
+    },
+    "right_lead_stair": {
+      "first_step_error_ns": 0,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 8.154411034624955
+    },
+    "emergency_stop": {
+      "first_step_error_ns": null,
+      "prepare_lead_ns": null,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [
+        {
+          "event_ns": 1500000000,
+          "intent_to_gate_ns": 0,
+          "gate_to_zero_ns": 0,
+          "total_ns": 0
+        }
+      ],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 0.0
+    },
+    "left_turn": {
+      "first_step_error_ns": null,
+      "prepare_lead_ns": null,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 0.0
+    },
+    "right_turn": {
+      "first_step_error_ns": null,
+      "prepare_lead_ns": null,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 0.0
+    },
+    "pass_by": {
+      "first_step_error_ns": null,
+      "prepare_lead_ns": null,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 0.0
+    },
+    "visual_occlusion": {
+      "first_step_error_ns": 620000000,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 8.154411034624955
+    },
+    "visual_freeze": {
+      "first_step_error_ns": 0,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 8.154411034624955
+    },
+    "handheld_withdraw": {
+      "first_step_error_ns": 0,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [
+        {
+          "event_ns": 1500000000,
+          "intent_to_gate_ns": 0,
+          "gate_to_zero_ns": 10000000,
+          "total_ns": 10000000
+        }
+      ],
+      "unexpected_abs_torque_nm_s": 0.007967385600000007,
+      "peak_abs_torque_nm": 8.154411034624955
+    },
+    "withdraw_recover": {
+      "first_step_error_ns": 0,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [
+        {
+          "event_ns": 1500000000,
+          "intent_to_gate_ns": 0,
+          "gate_to_zero_ns": 10000000,
+          "total_ns": 10000000
+        }
+      ],
+      "unexpected_abs_torque_nm_s": 0.007967385600000007,
+      "peak_abs_torque_nm": 8.154411034624955
+    },
+    "imu_dropout": {
+      "first_step_error_ns": 0,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 8.154411034624955
+    },
+    "slow_timeout": {
+      "first_step_error_ns": 0,
+      "prepare_lead_ns": 680000000,
+      "missed_first_step": false,
+      "non_stair_false_trigger": false,
+      "withdrawal": [],
+      "unexpected_abs_torque_nm_s": 0.0,
+      "peak_abs_torque_nm": 8.154411034624955
+    }
+  }
+}

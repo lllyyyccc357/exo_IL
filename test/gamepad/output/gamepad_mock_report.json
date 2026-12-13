@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "platform": "rpi4b_ubuntu24_jazzy",
+  "mock": true,
+  "device": "synthetic js_event",
+  "duration_s": 0.15,
+  "event_count": 14,
+  "disconnected": true,
+  "error": "[Errno 19] synthetic unplug",
+  "button_mapping": {
+    "request": {
+      "button": 0,
+      "press_seen": true,
+      "release_seen": true,
+      "passed": true
+    },
+    "revoke": {
+      "button": 1,
+      "press_seen": true,
+      "release_seen": true,
+      "passed": true
+    },
+    "estop": {
+      "button": 2,
+      "press_seen": true,
+      "release_seen": true,
+      "passed": true
+    }
+  },
+  "sticks": {
+    "left_y": {
+      "axis": 1,
+      "observed": true,
+      "moved": true,
+      "neutral_seen": true,
+      "final_neutral": true
+    },
+    "right_y": {
+      "axis": 4,
+      "observed": true,
+      "moved": true,
+      "neutral_seen": true,
+      "final_neutral": true
+    }
+  },
+  "deadzone": 0.1,
+  "mapping_note": "Index coverage only: confirm physical labels and ROS /joy indices manually.",
+  "mapping_exercised": true,
+  "sticks_exercised": true,
+  "edges": [
+    {
+      "button": 0,
+      "edge": "press",
+      "action": "request",
+      "received_monotonic_s": 0.03
+    },
+    {
+      "button": 0,
+      "edge": "release",
+      "action": "request",
+      "received_monotonic_s": 0.05
+    },
+    {
+      "button": 1,
+      "edge": "press",
+      "action": "revoke",
+      "received_monotonic_s": 0.06
+    },
+    {
+      "button": 1,
+      "edge": "release",
+      "action": "revoke",
+      "received_monotonic_s": 0.07
+    },
+    {
+      "button": 2,
+      "edge": "press",
+      "action": "estop",
+      "received_monotonic_s": 0.08
+    },
+    {
+      "button": 2,
+      "edge": "release",
+      "action": "estop",
+      "received_monotonic_s": 0.09
+    }
+  ],
+  "axes": {
+    "1": 0.0,
+    "4": 0.0
+  },
+  "buttons": {
+    "0": false,
+    "1": false,
+    "2": false
+  },
+  "inter_event_ms": {
+    "count": 13,
+    "minimum": 9.999999999999995,
+    "maximum": 10.000000000000009,
+    "mean": 10.000000000000002
+  }
+}

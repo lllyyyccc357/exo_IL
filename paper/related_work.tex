@@ -1,0 +1,82 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Gait Phase Estimation and Terrain-Aware Assistance}
+
+Phase-based hip exoskeleton controllers rely on continuous estimates of the
+wearer's progression through the gait cycle to time bilateral flexion and
+extension torque. Kang et al. trained a unified gait-phase estimator across
+locomotion modes and evaluated its continuity during terrain
+transitions~\cite{kang2021phase}. Qian et al. combined predictive locomotion
+mode recognition with continuous gait-phase estimation for hip
+exoskeletons~\cite{qian2022predictive}. Incorporating exteroception, Tricomi
+et al. used forward-looking vision on a hip exosuit to distinguish level
+ground, stair ascent, and stair descent and modulate assistance
+accordingly~\cite{tricomi2023vision}. Lee et al. integrated mode, incline, and
+phase estimation to adapt lower-limb assistance during community
+ambulation~\cite{lee2024community}.
+
+Together, these studies demonstrate the value of visual anticipation and
+transition-aware phase estimation. However, most evaluations treat a visible
+staircase as a reliable precursor to ascent. In everyday locomotion, a wearer
+frequently sees a staircase and then stops before the first riser, turns away,
+or walks past it. This motivates explicitly decoupling terrain anticipation
+from torque delivery and evaluating first-step timeliness jointly with
+unintended torque during matched non-ascent approaches.
+
+\subsection{Learning Assistance Policies and Nonperiodic Locomotion}
+
+Recent data-driven exoskeleton controllers span simulation-based reinforcement
+learning and direct biological moment estimation. Luo et al. combined reference
+motion imitation and reinforcement learning in simulation to train a hip
+assistance policy driven by one wearable sensor per
+leg~\cite{luo2024simulation} (noting publisher expressions of concern regarding
+data and code availability~\cite{luo2024simulation}). Molinaro et al.
+estimated instantaneous biological hip and knee moments from wearable sensors
+to derive task-agnostic assistance~\cite{molinaro2024moments}. In contrast to
+direct moment regression, our imitation-learning formulation targets the
+assistance profile parameters and bounded residuals of a validated teacher
+controller while separating human-motion supervision (gait phase, events, and
+applicability intervals) from torque supervision. Because closed-loop torque
+delivery alters subsequent thigh kinematics relative to offline
+demonstrations, covariate shift~\cite{ross2011dagger} must be explicitly
+addressed through torque conditioning, physics-consistent perturbations, and
+constrained online data aggregation.
+
+Generative action-chunking methods such as Conditional Flow Matching
+(CFM)~\cite{lipman2023flow,black2024pi0} can represent multimodal continuous
+trajectories, making them attractive when multiple feasible assistance profiles
+exist under identical observations. Yet on a wearable computer, generative
+sampling is justified only if it outperforms an explicit dual-hypothesis
+deterministic regressor under matched latency and safety budgets.
+
+Nonperiodic behavior has also received growing attention. Nguyen et al.
+evaluated a gait-phase-aware admittance controller in overground trials
+including standing intervals and walk--turn--walk
+sequences~\cite{nguyen2026admittance}. Rather than attempting to synthesize
+active torque throughout arbitrary turning maneuvers, our work asks a more
+foundational question: whether a controller can learn when a periodic
+assistance profile remains applicable, withdraw cleanly upon stopping, turning,
+or user revocation, and recover smoothly when valid gait resumes.
+
+\subsection{Pretrained Inertial Representations and Study Positioning}
+
+Foundation models for inertial sensing, such as IMUDINO~\cite{ye2026imudino},
+learn transferable temporal patch representations via self-distillation.
+Deploying an 85M-parameter Vision Transformer directly on a wearable single-board
+computer is challenging under strict latency and thermal budgets. Knowledge
+distillation~\cite{hinton2015distilling} offers a practical path to compress
+pretrained inertial representations into a compact student encoder while
+retaining cross-subject generalization.
+
+In this context, our study focuses on a single core question: \emph{in
+ambiguous near-stair scenarios, can decoupling multimodal candidate preparation
+from rapid kinematic confirmation improve first-step timeliness while keeping
+non-ascent false activations low and withdrawal fast under strict causal and
+edge-compute constraints?} We address this through three tightly coupled
+elements: (i) revocable applicability gating formalized as a
+Prepare--Confirm--Withdraw--Recover state machine evaluated under a matched
+four-outcome stair-approach protocol; (ii) dual-rate expiring candidate
+execution governed by readiness-time causal alignment; and (iii) compact
+distilled bilateral inertial encoding paired with gated template-plus-residual
+decoding.

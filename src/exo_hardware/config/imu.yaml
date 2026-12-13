@@ -1,0 +1,22 @@
+# Raspberry Pi 5 / Ubuntu Server 24.04 LTS arm64 / ROS 2 Jazzy
+imu_can_node:
+  ros__parameters:
+    can_interface: can0
+    protocol: mi1_auto
+    left_node_id: 1
+    right_node_id: 2
+    left_frame_id: left_imu_link
+    right_frame_id: right_imu_link
+    max_field_age_s: 0.15
+    max_field_span_s: 0.10
+    sample_timeout_s: 0.5
+    poll_hz: 200.0
+    # Used only by legacy_can; matches wired_imu_phase_source.py.
+    left_timestamp_id: 4
+    left_quat_id: 33
+    left_gyro_id: 49
+    left_accel_id: 51
+    right_timestamp_id: 5
+    right_quat_id: 34
+    right_gyro_id: 50
+    right_accel_id: 52

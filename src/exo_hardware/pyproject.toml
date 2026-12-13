@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exo_hardware"
+version = "0.1.0"
+description = "Headless Raspberry Pi 4B hardware control for Ubuntu Server 24.04 arm64 and ROS 2 Jazzy"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+serial = ["pyserial>=3.5"]
+
+[project.scripts]
+exo-rs01-monitor = "exo_hardware.motor.feedback_monitor:main"
+exo_torque_driver = "exo_hardware.motor.torque_driver:main"
+exo_stick_to_torque = "exo_hardware.gamepad.stick_to_torque:main"
+exo_joy_axes_bridge = "exo_hardware.gamepad.joy_axes_bridge:main"
+exo_pitch_to_torque = "exo_hardware.gamepad.pitch_to_torque:main"
+exo_exo_imu = "exo_hardware.imu.exo_imu_node:main"
+exo_mti670 = "exo_hardware.imu.mti670_can:main"
+exo_recorder = "exo_hardware.recorder.headless_recorder:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["exo_hardware*"]
+
+[tool.setuptools.data-files]
+"share/exo_hardware/config" = ["config/*.yaml"]
+"share/exo_hardware/udev" = ["udev/*.rules"]
+"share/exo_hardware/scripts" = ["scripts/*.sh"]

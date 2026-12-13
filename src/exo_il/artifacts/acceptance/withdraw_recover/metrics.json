@@ -1,0 +1,16 @@
+{
+  "first_step_error_ns": 0,
+  "prepare_lead_ns": 680000000,
+  "missed_first_step": false,
+  "non_stair_false_trigger": false,
+  "withdrawal": [
+    {
+      "event_ns": 1500000000,
+      "intent_to_gate_ns": 0,
+      "gate_to_zero_ns": 10000000,
+      "total_ns": 10000000
+    }
+  ],
+  "unexpected_abs_torque_nm_s": 0.007967385600000007,
+  "peak_abs_torque_nm": 8.154411034624955
+}

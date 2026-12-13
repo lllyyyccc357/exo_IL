@@ -1,0 +1,56 @@
+test_clock_domain_offset_drift (test_contracts_timing.ContractTimingTests) ... ok
+test_config_roundtrip_validation (test_contracts_timing.ContractTimingTests) ... ok
+test_future_packets_do_not_change_snapshot (test_contracts_timing.ContractTimingTests) ... ok
+test_invalid_dependencies_cannot_become_ready (test_contracts_timing.ContractTimingTests) ... ok
+test_packet_and_snapshot_own_readonly_payload (test_contracts_timing.ContractTimingTests) ... ok
+test_plan_horizon_shape_and_interpolation (test_contracts_timing.ContractTimingTests) ... ok
+test_ready_dependencies_and_exact_boundary (test_contracts_timing.ContractTimingTests) ... ok
+test_snapshot_separates_labels (test_contracts_timing.ContractTimingTests) ... ok
+test_timestamp_integer_range (test_contracts_timing.ContractTimingTests) ... ok
+test_confirm_selects_right_lead (test_control.ControlTests) ... ok
+test_decoder_formula_and_gated_residual (test_control.ControlTests) ... ok
+test_delayed_old_plan_cannot_replace_recovery_plan (test_control.ControlTests) ... ok
+test_future_expired_and_fault (test_control.ControlTests) ... ok
+test_nonfinite_applicability_faults (test_control.ControlTests) ... ok
+test_safety_emergency_nan_inf_hard_cut_latched (test_control.ControlTests) ... ok
+test_safety_future_sensor_timestamp_is_not_fresh (test_control.ControlTests) ... ok
+test_safety_random_amplitude_and_slew (test_control.ControlTests) ... ok
+test_safety_watchdogs_ramp_to_zero (test_control.ControlTests) ... ok
+test_templates_periodic_value_and_derivative (test_control.ControlTests) ... ok
+test_visual_prepare_never_releases (test_control.ControlTests) ... ok
+test_withdraw_no_resurrection_new_evidence_required (test_control.ControlTests) ... ok
+test_crossed_split_reports_impossibility (test_data_metrics_replay.DataMetricTests) ... ok
+test_metrics_exact_partial_intervals_and_withdrawal (test_data_metrics_replay.DataMetricTests) ... ok
+test_metrics_missing_events_and_trial_rate (test_data_metrics_replay.DataMetricTests) ... ok
+test_split_zero_leakage_reproducible (test_data_metrics_replay.DataMetricTests) ... ok
+test_fault_injection_nan_and_emergency (test_data_metrics_replay.ReplayTests) ... ok
+test_labels_and_future_inputs_do_not_change_past (test_data_metrics_replay.ReplayTests) ... ok
+test_recovery_and_negative_scenarios (test_data_metrics_replay.ReplayTests) ... ok
+test_replay_deterministic (test_data_metrics_replay.ReplayTests) ... ok
+test_slow_async_completion_latency (test_data_metrics_replay.ReplayTests) ... ok
+test_subtick_withdraw_is_serviced_on_next_fast_tick (test_data_metrics_replay.ReplayTests) ... ok
+test_trace_files_and_cli (test_data_metrics_replay.ReplayTests) ... ok
+test_twelve_scenarios_acceptance (test_data_metrics_replay.ReplayTests) ... ok
+test_all_missing_zero_loss_finite_zero_gradient (test_losses.LossTests) ... ok
+test_fusion_and_flow_differentiable (test_losses.LossTests) ... ok
+test_kd_all_terms_and_teacher_detached (test_losses.LossTests) ... ok
+test_stage_one_backprop_and_mask (test_losses.LossTests) ... ok
+test_torque_normalization_exact (test_losses.LossTests) ... ok
+test_all_missing_student_fusion_backward_finite (test_models.ModelTests) ... ok
+test_complete_neural_slow_path (test_models.ModelTests) ... ok
+test_flow_path_euler_and_gradient (test_models.ModelTests) ... ok
+test_fusion_block_causality_exact (test_models.ModelTests) ... ok
+test_fusion_missing_prefix_and_all_missing (test_models.ModelTests) ... ok
+test_student_leg_weight_sharing (test_models.ModelTests) ... ok
+test_student_missing_and_all_missing (test_models.ModelTests) ... ok
+test_tcn_exact_causality (test_models.ModelTests) ... ok
+test_tcn_missing_nan_sanitized (test_models.ModelTests) ... ok
+test_tcn_shapes_parameter_budget_and_unit_phase (test_models.ModelTests) ... ok
+test_teacher_explicit_backend_mask_contract (test_models.ModelTests) ... ok
+test_teacher_missing_weights_fail (test_models.ModelTests) ... ok
+test_vision_missing_nan_is_zero (test_models.ModelTests) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.757s
+
+OK

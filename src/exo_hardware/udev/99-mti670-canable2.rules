@@ -1,0 +1,5 @@
+# Raspberry Pi 5 / Ubuntu Server 24.04 LTS arm64 / ROS 2 Jazzy
+# Openlight Labs CANable2 (VID:PID 16d0:117e)
+# The symlink keeps the receiver independent of ttyACM numbering.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="16d0", ATTRS{idProduct}=="117e", \
+  GROUP="dialout", MODE="0660", SYMLINK+="mti670_can"

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rokid-rpi-bt"
+version = "0.1.0"
+description = "Rokid Glasses Bluetooth CXR SDK for Raspberry Pi on Ubuntu 24.04"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Rokid RPi BT contributors"}]
+dependencies = [
+  "bleak>=0.22",
+  "dbus-fast>=2.21; sys_platform == 'linux'",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+rokid-bt = "rokid_rpi_bt.cli:main"
+
+[tool.setuptools]
+packages = ["rokid_rpi_bt"]
+
+[tool.setuptools.package-data]
+rokid_rpi_bt = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

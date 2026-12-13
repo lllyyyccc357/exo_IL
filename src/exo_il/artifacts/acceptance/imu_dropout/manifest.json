@@ -1,0 +1,26 @@
+{
+  "config": {
+    "fast_period_ns": 10000000,
+    "slow_period_ns": 100000000,
+    "slow_latency_ns": 20000000,
+    "plan_lifetime_ns": 300000000,
+    "imu_timeout_ns": 50000000,
+    "slow_timeout_ns": 250000000,
+    "torque_limit_nm": 12.0,
+    "rate_limit_nm_s": 60.0,
+    "residual_limit_nm": 1.0,
+    "flow_steps": 8,
+    "seed": 7
+  },
+  "scenario": "imu_dropout",
+  "policy": "SyntheticBaselinePolicy",
+  "faults": [],
+  "labels": {
+    "scenario": "imu_dropout",
+    "is_stair": true,
+    "first_step_ns": 1000000000,
+    "lead": 0,
+    "withdraw_events_ns": [],
+    "stop_turn_intervals_ns": []
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "model": "weights/yolo11n_320.onnx",
+  "synthetic": false,
+  "frames": 60,
+  "warmup": 5,
+  "threads": 4,
+  "imgsz": 320,
+  "conf": 0.25,
+  "iou": 0.45,
+  "num_classes": 80,
+  "camera": {
+    "width": 640.0,
+    "height": 480.0,
+    "fps": 30.0,
+    "fourcc": 1196444237
+  },
+  "timings_ms": {
+    "capture": {
+      "mean": 5.401318466632195,
+      "p50": 5.403638999723626,
+      "p95": 5.472659500310328
+    },
+    "preprocess": {
+      "mean": 2.229902333328937,
+      "p50": 2.2339419997479126,
+      "p95": 2.291158899970469
+    },
+    "inference": {
+      "mean": 122.4424252333544,
+      "p50": 122.25481350014888,
+      "p95": 124.84238580059353
+    },
+    "postprocess": {
+      "mean": 2.8698860167272264,
+      "p50": 2.906113500102947,
+      "p95": 3.017938949915333
+    }
+  },
+  "elapsed_seconds": 7.979985987999498,
+  "sustained_fps": 7.518810194683236,
+  "detected_classes": {
+    "traffic light": 53
+  }
+}

@@ -1,0 +1,15 @@
+received_monotonic_s,device_time_ms,kind,number,value,initial,normalized,after_deadzone
+0.0,0,axis,1,0,True,0.0,0.0
+0.01,10,axis,4,0,True,0.0,0.0
+0.02,20,button,0,0,True,,
+0.03,30,button,0,1,False,,
+0.04,40,button,0,1,False,,
+0.05,50,button,0,0,False,,
+0.06,60,button,1,1,False,,
+0.07,70,button,1,0,False,,
+0.08,80,button,2,1,False,,
+0.09,90,button,2,0,False,,
+0.1,100,axis,1,20000,False,0.6103701895199438,0.6103701895199438
+0.11,110,axis,4,-32768,False,-1.0,-1.0
+0.12,120,axis,1,0,False,0.0,0.0
+0.13,130,axis,4,0,False,0.0,0.0

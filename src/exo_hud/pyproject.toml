@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exo-hud"
+version = "0.1.0"
+description = "Read-only exoskeleton HUD for Rokid glasses and Ubuntu"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+exo-hud = "exo_hud.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["exo_hud*"]

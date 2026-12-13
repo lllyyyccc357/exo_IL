@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exo-il"
+version = "0.1.0"
+description = "Auditable dual-rate exoskeleton Milestone 1 reference implementation"
+requires-python = ">=3.10"
+dependencies = ["numpy>=2.0", "torch>=2.0"]
+
+[project.optional-dependencies]
+camera = ["av>=12,<17"]
+
+[project.scripts]
+exo-il = "exo_il.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["exo_il*"]

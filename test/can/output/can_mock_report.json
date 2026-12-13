@@ -1,0 +1,697 @@
+{
+  "mock": true,
+  "loopback": {
+    "schema_version": 1,
+    "platform": "rpi4b_ubuntu24_jazzy",
+    "test": "loopback",
+    "mock": true,
+    "interface": "synthetic",
+    "extended": true,
+    "sent": 50,
+    "received": 50,
+    "loss_count": 0,
+    "payload_errors": 0,
+    "passed": true,
+    "rtt_ms": {
+      "count": 50,
+      "min": 0.05,
+      "max": 0.09,
+      "mean": 0.07,
+      "p50": 0.07,
+      "p95": 0.09,
+      "p99": 0.09
+    },
+    "scope": "SocketCAN own TX echo timing; does not establish external wiring, ACK, or peer reception. Test on isolated bench bus only."
+  },
+  "sniff": {
+    "schema_version": 1,
+    "platform": "rpi4b_ubuntu24_jazzy",
+    "test": "sniff",
+    "mock": true,
+    "interface": "synthetic",
+    "duration_s": 0.027,
+    "frame_count": 27,
+    "per_id": {
+      "ext:0x20001FD": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.000000000000002,
+          "max": 9.000000000000002,
+          "mean": 9.000000000000002,
+          "p50": 9.000000000000002,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "ext:0x180001FD": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.0,
+          "max": 9.000000000000002,
+          "mean": 9.0,
+          "p50": 9.0,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "std:0x181": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.0,
+          "max": 9.000000000000002,
+          "mean": 9.0,
+          "p50": 9.0,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "std:0x281": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.000000000000002,
+          "max": 9.000000000000002,
+          "mean": 9.000000000000002,
+          "p50": 9.000000000000002,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "std:0x481": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 8.999999999999998,
+          "max": 9.000000000000002,
+          "mean": 9.0,
+          "p50": 9.0,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "ext:0x18FF3401": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.0,
+          "max": 9.000000000000002,
+          "mean": 9.0,
+          "p50": 9.0,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "ext:0x18FF3701": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.0,
+          "max": 9.000000000000002,
+          "mean": 9.0,
+          "p50": 9.0,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "ext:0x18FF4601": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.000000000000002,
+          "max": 9.000000000000002,
+          "mean": 9.000000000000002,
+          "p50": 9.000000000000002,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      },
+      "std:0x22": {
+        "count": 3,
+        "hz": 111.11111111111111,
+        "period_ms": {
+          "count": 2,
+          "min": 9.000000000000002,
+          "max": 9.000000000000002,
+          "mean": 9.000000000000002,
+          "p50": 9.000000000000002,
+          "p95": 9.000000000000002,
+          "p99": 9.000000000000002
+        }
+      }
+    },
+    "inter_frame_gap_ms": {
+      "count": 26,
+      "min": 0.9999999999999974,
+      "max": 1.0000000000000009,
+      "mean": 0.9999999999999998,
+      "p50": 1.0,
+      "p95": 1.0000000000000009,
+      "p99": 1.0000000000000009
+    },
+    "assumed_bitrate": 1000000,
+    "bus_load_estimate_percent": 13.586666666666664,
+    "bus_load_note": "Classic CAN estimate with 20% stuffing allowance; excludes unseen errors and CAN FD traffic.",
+    "frames": [
+      {
+        "can_id": 33554941,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.0,
+        "data_hex": "80008000800000fa",
+        "decoded": {
+          "protocol": "RS01",
+          "type": 2,
+          "motor_id": 1,
+          "host_id": 253,
+          "faults": 0,
+          "mode": 0,
+          "position_rad": 0.00019180590524214836,
+          "velocity_rad_s": 0.0006713969634546402,
+          "torque_nm": 0.00025940337224383825,
+          "temperature_c": 25.0
+        }
+      },
+      {
+        "can_id": 402653693,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.001,
+        "data_hex": "0000ffff0000012c",
+        "decoded": {
+          "protocol": "RS01",
+          "type": 24,
+          "motor_id": 1,
+          "host_id": 253,
+          "faults": 0,
+          "mode": 0,
+          "position_rad": -12.57,
+          "velocity_rad_s": 44.0,
+          "torque_nm": -17.0,
+          "temperature_c": 30.0
+        }
+      },
+      {
+        "can_id": 385,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.002,
+        "data_hex": "00000000e803",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "accel",
+          "values": [
+            0.0,
+            0.0,
+            9.80665
+          ],
+          "units": "m/s^2"
+        }
+      },
+      {
+        "can_id": 641,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.003,
+        "data_hex": "0a00ecff1e00",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "gyro",
+          "values": [
+            0.017453292519943295,
+            -0.03490658503988659,
+            0.05235987755982989
+          ],
+          "units": "rad/s"
+        }
+      },
+      {
+        "can_id": 1153,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.004,
+        "data_hex": "1027000000000000",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "quat",
+          "values": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "units": "wxyz"
+        }
+      },
+      {
+        "can_id": 419378177,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.005,
+        "data_hex": "000000000008",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "accel",
+          "values": [
+            0.0,
+            0.0,
+            9.806624894976
+          ],
+          "units": "m/s^2"
+        }
+      },
+      {
+        "can_id": 419378945,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.006,
+        "data_hex": "0a000000f6ff",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "gyro",
+          "values": [
+            0.01065261708954739,
+            0.0,
+            -0.01065261708954739
+          ],
+          "units": "rad/s"
+        }
+      },
+      {
+        "can_id": 419382785,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.007,
+        "data_hex": "1027000000000000",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "quat",
+          "values": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "units": "wxyz"
+        }
+      },
+      {
+        "can_id": 34,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.008,
+        "data_hex": "0080ff000180",
+        "decoded": {
+          "protocol": "MTi-670",
+          "roll_deg": 1.0,
+          "pitch_deg": -2.0,
+          "yaw_deg": 3.0
+        }
+      },
+      {
+        "can_id": 33554941,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.009000000000000001,
+        "data_hex": "80008000800000fa",
+        "decoded": {
+          "protocol": "RS01",
+          "type": 2,
+          "motor_id": 1,
+          "host_id": 253,
+          "faults": 0,
+          "mode": 0,
+          "position_rad": 0.00019180590524214836,
+          "velocity_rad_s": 0.0006713969634546402,
+          "torque_nm": 0.00025940337224383825,
+          "temperature_c": 25.0
+        }
+      },
+      {
+        "can_id": 402653693,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.01,
+        "data_hex": "0000ffff0000012c",
+        "decoded": {
+          "protocol": "RS01",
+          "type": 24,
+          "motor_id": 1,
+          "host_id": 253,
+          "faults": 0,
+          "mode": 0,
+          "position_rad": -12.57,
+          "velocity_rad_s": 44.0,
+          "torque_nm": -17.0,
+          "temperature_c": 30.0
+        }
+      },
+      {
+        "can_id": 385,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.011,
+        "data_hex": "00000000e803",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "accel",
+          "values": [
+            0.0,
+            0.0,
+            9.80665
+          ],
+          "units": "m/s^2"
+        }
+      },
+      {
+        "can_id": 641,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.012,
+        "data_hex": "0a00ecff1e00",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "gyro",
+          "values": [
+            0.017453292519943295,
+            -0.03490658503988659,
+            0.05235987755982989
+          ],
+          "units": "rad/s"
+        }
+      },
+      {
+        "can_id": 1153,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.013000000000000001,
+        "data_hex": "1027000000000000",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "quat",
+          "values": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "units": "wxyz"
+        }
+      },
+      {
+        "can_id": 419378177,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.014,
+        "data_hex": "000000000008",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "accel",
+          "values": [
+            0.0,
+            0.0,
+            9.806624894976
+          ],
+          "units": "m/s^2"
+        }
+      },
+      {
+        "can_id": 419378945,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.015,
+        "data_hex": "0a000000f6ff",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "gyro",
+          "values": [
+            0.01065261708954739,
+            0.0,
+            -0.01065261708954739
+          ],
+          "units": "rad/s"
+        }
+      },
+      {
+        "can_id": 419382785,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.016,
+        "data_hex": "1027000000000000",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "quat",
+          "values": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "units": "wxyz"
+        }
+      },
+      {
+        "can_id": 34,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.017,
+        "data_hex": "0080ff000180",
+        "decoded": {
+          "protocol": "MTi-670",
+          "roll_deg": 1.0,
+          "pitch_deg": -2.0,
+          "yaw_deg": 3.0
+        }
+      },
+      {
+        "can_id": 33554941,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.018000000000000002,
+        "data_hex": "80008000800000fa",
+        "decoded": {
+          "protocol": "RS01",
+          "type": 2,
+          "motor_id": 1,
+          "host_id": 253,
+          "faults": 0,
+          "mode": 0,
+          "position_rad": 0.00019180590524214836,
+          "velocity_rad_s": 0.0006713969634546402,
+          "torque_nm": 0.00025940337224383825,
+          "temperature_c": 25.0
+        }
+      },
+      {
+        "can_id": 402653693,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.019,
+        "data_hex": "0000ffff0000012c",
+        "decoded": {
+          "protocol": "RS01",
+          "type": 24,
+          "motor_id": 1,
+          "host_id": 253,
+          "faults": 0,
+          "mode": 0,
+          "position_rad": -12.57,
+          "velocity_rad_s": 44.0,
+          "torque_nm": -17.0,
+          "temperature_c": 30.0
+        }
+      },
+      {
+        "can_id": 385,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.02,
+        "data_hex": "00000000e803",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "accel",
+          "values": [
+            0.0,
+            0.0,
+            9.80665
+          ],
+          "units": "m/s^2"
+        }
+      },
+      {
+        "can_id": 641,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.021,
+        "data_hex": "0a00ecff1e00",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "gyro",
+          "values": [
+            0.017453292519943295,
+            -0.03490658503988659,
+            0.05235987755982989
+          ],
+          "units": "rad/s"
+        }
+      },
+      {
+        "can_id": 1153,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.022,
+        "data_hex": "1027000000000000",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "canopen",
+          "node_id": 1,
+          "field": "quat",
+          "values": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "units": "wxyz"
+        }
+      },
+      {
+        "can_id": 419378177,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.023,
+        "data_hex": "000000000008",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "accel",
+          "values": [
+            0.0,
+            0.0,
+            9.806624894976
+          ],
+          "units": "m/s^2"
+        }
+      },
+      {
+        "can_id": 419378945,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.024,
+        "data_hex": "0a000000f6ff",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "gyro",
+          "values": [
+            0.01065261708954739,
+            0.0,
+            -0.01065261708954739
+          ],
+          "units": "rad/s"
+        }
+      },
+      {
+        "can_id": 419382785,
+        "extended": true,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.025,
+        "data_hex": "1027000000000000",
+        "decoded": {
+          "protocol": "MI1",
+          "wire": "j1939",
+          "node_id": 1,
+          "field": "quat",
+          "values": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "units": "wxyz"
+        }
+      },
+      {
+        "can_id": 34,
+        "extended": false,
+        "remote": false,
+        "error": false,
+        "received_monotonic_s": 0.026000000000000002,
+        "data_hex": "0080ff000180",
+        "decoded": {
+          "protocol": "MTi-670",
+          "roll_deg": 1.0,
+          "pitch_deg": -2.0,
+          "yaw_deg": 3.0
+        }
+      }
+    ]
+  },
+  "passed": true
+}

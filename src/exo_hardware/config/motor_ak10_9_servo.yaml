@@ -1,0 +1,60 @@
+# CubeMars AK10-9 V3.0 KV60: 48 V, 9:1, 21 pole pairs, 1 Mbps CAN
+# Rated 18 Nm / peak 53 Nm; this stack retains its independent 10 Nm ceiling.
+# Raspberry Pi 4B / Ubuntu Server 24.04 LTS arm64 / ROS 2 Jazzy
+stick_to_torque:
+  ros__parameters:
+    joy_topic: /joy
+    command_topic: /exo/torque_command
+    left_y_index: 1
+    right_y_index: 4
+    deadzone: 0.10
+    max_torque_nm: 10.0  # hard ceiling; driver has the same independent limit
+    initial_max_torque_nm: 10.0
+    min_max_torque_nm: 0.5
+    torque_step_nm: 0.5
+    increase_button: 0  # A
+    decrease_button: 1  # B
+    invert_left: false
+    invert_right: false
+    deadman_button: -1
+    input_timeout_s: 0.2
+    command_hz: 50.0
+
+torque_driver:
+  ros__parameters:
+    motor_type: ak10_9_servo
+    ak_kt_output: 1.68
+    ak_gear_ratio: 9.0
+    ak_pole_pairs: 21
+    can_interface: can0
+    backend: socketcan
+    can_port: /dev/mti670_can
+    can_bitrate: 1000000
+    dry_run: true
+    auto_enable: false
+    master_id: 253
+    left_motor_id: 1
+    right_motor_id: 2
+    # Physical mounting signs, applied exactly once by the motor driver.
+    left_motor_sign: -1.0
+    right_motor_sign: 1.0
+    torque_limit_nm: 10.0
+    torque_slew_rate_nm_s: 0.0
+    command_timeout_s: 0.2
+    feedback_timeout_s: 0.15
+    command_hz: 50.0
+    report_hz: 50.0
+
+rs01_feedback_monitor:
+  ros__parameters:
+    motor_type: ak10_9_servo
+    ak_kt_output: 1.68
+    ak_gear_ratio: 9.0
+    ak_pole_pairs: 21
+    backend: socketcan
+    can_interface: can0
+    left_motor_id: 1
+    right_motor_id: 2
+    left_motor_sign: -1.0
+    right_motor_sign: 1.0
+    feedback_timeout_s: 0.15

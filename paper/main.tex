@@ -1,0 +1,536 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+\begin{document}
+
+\title{Knowing When to Assist: Dual-Rate Revocable Multimodal Control for Bilateral Hip Exoskeletons During Stair Transitions}
+
+\author{First~Author and Second~Author%
+\thanks{Replace this note with author affiliations, funding acknowledgments, and corresponding author information.}}
+
+\maketitle
+
+\begin{abstract}
+Delivering timely bilateral hip exoskeleton assistance on the first step of
+stair ascent requires anticipating the terrain transition before foot lift-off.
+Yet acting directly on forward-looking vision or early user intent risks
+delivering hazardous unintended torque whenever a wearer approaches a staircase
+and then stops, turns away, walks past, or revokes a handheld request. We
+present a dual-rate, revocable multimodal control framework organized around a
+\emph{Prepare--Confirm--Withdraw--Recover} paradigm. A slow cognitive loop
+(10~Hz) fuses bilateral thigh inertial features---compressed from a pretrained
+IMUDINO teacher into a compact shared-weight student---with forward-facing RGB
+imagery and optional handheld intent events through a causal multimodal
+Transformer to prepare dual lead-leg candidate assistance plans and estimate
+profile applicability. A decoupled fast reflexive loop (100~Hz) processes short
+causal inertial windows to estimate bilateral gait phase, lift-off events, and
+locomotion states, confirming candidate release only when kinematic evidence,
+plan freshness, and non-revocation simultaneously hold. Both loops obey
+readiness-time causal alignment to prevent future-information leakage between
+offline replay and online execution, and an independent microcontroller safety
+layer enforces torque bounds, slew-rate limits, freshness watchdogs, and
+hardware emergency stop. We further formulate a gated template-plus-bounded-residual
+decoder with a pre-registered comparison against Conditional Flow Matching, and
+specify a four-tier experimental protocol anchored on matched four-outcome
+approaches to unseen staircases by unseen wearers.
+% Replace the final sentence with quantitative findings after experimental evaluation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Hip exoskeleton, gait transitions, multimodal fusion, revocable shared autonomy, inertial sensing, stair ascent.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{T}{he} transition from level walking to stair ascent imposes an
+abrupt increase in bilateral hip flexion and extension demand beginning on the
+very first step onto the riser. A purely reactive controller that waits for
+sustained stair kinematics inevitably misses or delays first-step assistance,
+diminishing user benefit precisely when biomechanical demand peaks. Conversely,
+a controller that triggers stair-ascent torque as soon as a staircase enters
+the camera field of view or a user presses an intent button creates a severe
+safety hazard: in daily environments, wearers routinely approach stairs only to
+stop, turn away, walk past them, or cancel an earlier request.
+
+Designing a wearable hip exoskeleton controller that resolves this
+timeliness--safety trade-off exposes three intertwined technical challenges:
+\begin{enumerate}
+  \item \textbf{Pre-step lead-leg and outcome ambiguity:} Half a second before
+  stair entry, vision can reveal an approaching staircase, but neither which
+  leg will lead nor whether the wearer will actually ascend is yet certain.
+  Committing prematurely to a single trajectory risks applying stair torque
+  during non-ascent maneuvers or to the wrong leg.
+  \item \textbf{Asynchronous sensing and hidden offline leakage:} Thigh IMUs,
+  cameras, handheld inputs, and neural encoders operate at different rates and
+  incur non-negligible computation delays. Offline evaluations that align
+  signals by raw sampling timestamps or use bidirectional window features
+  without accounting for feature readiness leak future information and
+  overestimate closed-loop performance.
+  \item \textbf{Edge compute and safety isolation:} Large pretrained inertial
+  foundation models offer strong cross-subject representations, but running
+  tens of millions of parameters on a wearable single-board computer threatens
+  real-time deadlines. Moreover, high-level inference must remain strictly
+  isolated from low-level torque limiting, slew-rate enforcement, and emergency
+  shutdown.
+\end{enumerate}
+
+To address these challenges, we ask a focused research question: \emph{during
+ambiguous near-stair approaches, can decoupling multimodal candidate
+preparation from fast kinematic confirmation improve first-step assistance
+timeliness while maintaining low non-ascent false activation and rapid
+withdrawal under strict causal and edge-compute constraints?} Our contributions
+are threefold:
+\begin{enumerate}
+  \item \textbf{Revocable Assistance Applicability Modeling:} We recast
+  stair-transition control from terrain classification to an explicit
+  \emph{Prepare--Confirm--Withdraw--Recover} finite-state gating paradigm
+  coupled with revocable handheld shared autonomy, and introduce a
+  \emph{Matched-Approach Protocol} pairing ascent, stopping, turning, and
+  passing-by outcomes at identical staircases.
+  \item \textbf{Dual-Rate Expiring Candidate Execution with Readiness-Time
+  Causal Alignment:} We decouple a 10~Hz multimodal preparation loop from a
+  100~Hz causal inertial confirmation loop using time-anchored, expiring
+  left/right lead-leg candidates, governed by a formal readiness-time ledger
+  that guarantees deterministic causal equivalence between offline replay and
+  online message streams.
+  \item \textbf{Resource-Constrained Implementation and Gated Residual
+  Decoding:} We distill a pretrained bilateral IMUDINO encoder into a compact
+  1--3M-parameter shared-weight student with internal missing-patch masking,
+  pair it with a gated periodic-template plus bounded-residual torque decoder
+  (with Conditional Flow Matching evaluated under a pre-registered criterion),
+  and isolate hard safety invariants onto an independent microcontroller layer.
+\end{enumerate}
+
+\input{related_work}
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Sensing, Handheld Semantics, and Readiness-Time Causal Alignment}
+\label{sec:alignment}
+
+Fig.~\ref{fig:arch} illustrates the overall dual-rate architecture. Onboard
+control inputs comprise three asynchronous modalities: (i) bilateral
+thigh-mounted 6-axis wired IMUs sampled at 200--400~Hz on the lower-level
+microcontroller (MCU) and downsampled to 100~Hz in SI units (linear
+acceleration in $\mathrm{m/s^2}$, angular velocity in $\mathrm{rad/s}$);
+(ii) a forward-facing RGB camera (default UVC at $30~\mathrm{fps}$, resized
+to $224\times 224$ for inference, with smart-glasses imagery treated as an
+optional secondary source pending end-to-end latency validation); and (iii) a
+low-latency handheld interface encoding continuous state, press/release/revoke
+edge events, and time since the last event. A hardware-wired normally closed
+emergency stop (E-stop) and an explicit assistance-disable line bypass the
+learned pipeline and connect directly to the independent safety layer. Foot
+force-sensitive resistors (FSRs) and third-person reference cameras are logged
+solely for offline ground-truth labeling and are strictly excluded from
+\texttt{controller\_inputs}.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/model-flow.png}
+  \caption{Dual-rate multimodal hip exoskeleton control architecture. All
+  asynchronous sensor streams are aligned by readiness time before feeding a
+  10~Hz slow preparation loop and a 100~Hz fast kinematic confirmation loop.
+  An independent safety layer enforces torque bounds, slew-rate limits,
+  freshness watchdogs, and hardware E-stop prior to low-level actuation.}
+  \label{fig:arch}
+\end{figure}
+
+To eliminate future-information leakage and align offline replay with online
+execution, every sensor packet and derived feature carries six monotonic
+nanosecond timestamps:
+\begin{equation}
+  \big(t_{\mathrm{sample}},\; t_{\mathrm{arrival}},\;
+       t_{\mathrm{compute\_start}},\; t_{\mathrm{ready}},\;
+       t_{\mathrm{apply}},\; t_{\mathrm{expire}}\big).
+  \label{eq:timestamps}
+\end{equation}
+At any control decision instant $t$, a sensor observation or neural feature
+packet $f$ is admissible if and only if
+\begin{equation}
+\begin{aligned}
+  t_{\mathrm{ready}}(f) &\le t, \\
+  \forall d \in \mathcal{D}(f),\quad t_{\mathrm{arrival}}(d) &\le t_{\mathrm{compute\_start}}(f),
+\end{aligned}
+  \label{eq:readiness}
+\end{equation}
+where $\mathcal{D}(f)$ denotes all input dependencies of $f$. Because the slow
+inertial encoder applies bidirectional self-attention within a historical
+window ending at $t_{\mathrm{win}}$, all patch tokens from that window share
+the window-level readiness time $t_{\mathrm{ready}} > t_{\mathrm{win}}$ and can
+never be consumed at instants earlier than $t_{\mathrm{ready}}$. Missing or
+corrupted samples are sanitized to finite values and tracked by explicit
+validity masks and data-age encodings; offline preprocessing strictly prohibits
+zero-phase bidirectional filtering, future interpolation, or whole-trial
+normalization.
+
+\subsection{Dual-Rate Multimodal Architecture}
+\label{sec:arch}
+
+Table~\ref{tab:arch} summarizes the tensor contracts and update rates of the
+slow and fast loops.
+
+\begin{table}[!t]
+\centering
+\caption{Dual-Rate Architecture Specifications and Tensor Contracts}
+\label{tab:arch}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module} & \textbf{Rate} & \textbf{Input Shape} & \textbf{Output} \\
+\midrule
+Fast Gait TCN & 100~Hz & $[B,2,32,6]$ + mask/age & $\hat{\mathbf{u}}\!\in\![B,2,2]$, $p_{\mathrm{to}}$, state \\
+IMUDINO Teacher & Offline & $[2B,128,6]$ + mask & $[B,2,8,768]$ patches \\
+Tiny IMU Student & 10~Hz & $[2B,128,6]$ + mask & $[B,2,8,192]\!\to\!128$ \\
+Vision Encoder & 10~Hz & $[B,3,224,224]$ & $[B,1,128]$ + logits \\
+Handheld MLP & 10~Hz & state, edge, age & $[B,1,128]$ \\
+Causal Fusion & 10~Hz & $[B,4,19,128]$ & readout $[B,128]$ \\
+Action/Gate Heads & 10~Hz & readout $[B,128]$ & $[B,2,4,2,4]$, $p_{\mathrm{prep}}, p_{\mathrm{app}}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Slow Loop (10~Hz Preparation and Applicability Estimation)}
+At each slow-loop tick, bilateral 1.28~s inertial windows ($[B, 2, 128, 6]$ at
+100~Hz, patch size 16) are stacked along the batch dimension as $[2B, 128, 6]$
+and encoded by a shared-weight inertial backbone. During offline distillation,
+a frozen pretrained IMUDINO-85M teacher~\cite{ye2026imudino} extracts
+$[B, 2, 8, 768]$ patch tokens while propagating the patch-validity mask inside
+its self-attention keys so corrupted patches cannot contaminate valid tokens.
+For edge deployment on a wearable single-board computer (e.g., Raspberry Pi~5),
+we distill these representations into a compact 3-layer shared-weight Tiny
+Student Transformer (hidden width 192, 4 heads, 1--3M parameters), projected to
+128-D tokens alongside a lightweight 224$\times$224 RGB vision encoder
+(predicting staircase presence and path relevance) and a two-layer handheld
+MLP.
+
+Each slow-loop group concatenates 16 bilateral IMU tokens, 1 vision token, 1
+handheld token, and 1 readout token ($19$ tokens of dimension $128$), augmented
+with modality, leg-side, intra-window position, and data-age embeddings. A
+2-layer, 128-D, 4-head causal multimodal Transformer processes the latest 4
+ready token groups ($[B, 4, 19, 128]$, 76 tokens) with a group-causal block
+mask so tokens within the same group attend bidirectionally while earlier
+groups cannot attend to later groups. The current readout token feeds three
+heads: (i) stair preparation probability $p_{\mathrm{prepare}}$ (likelihood of
+first-step lift-off within 0.5~s); (ii) periodic-profile applicability score
+$p_{\mathrm{applicable}}$; and (iii) a dual-candidate action head outputting
+explicit left-lead and right-lead parameter plans.
+
+\subsubsection{Fast Loop (100~Hz Kinematic Confirmation)}
+Running independently on IMU inputs alone to ensure vision-dropout resilience,
+the fast loop feeds the latest 0.32~s bilateral IMU window ($[B, 2, 32, 6]$)
+plus validity and age channels into a 4-block causal Temporal Convolutional
+Network (TCN, kernel size 3, dilations $\{1,2,4,8\}$, channel width 64,
+$<0.3\text{ M}$ parameters, receptive field 31). It outputs bilateral phase
+unit vectors $\hat{\mathbf{u}}_j = (\cos\hat{\phi}_j, \sin\hat{\phi}_j)$,
+lift-off probabilities $p_{\mathrm{to}, j}$, and a five-class locomotion state
+(\texttt{stand}, \texttt{walk}, \texttt{transition}, \texttt{stop},
+\texttt{turn}). Gait phase $\hat{\phi}_j = \mathrm{atan2}(\sin\hat{\phi}_j,
+\cos\hat{\phi}_j)/(2\pi) \bmod 1$ is masked during nonperiodic standing and
+stopping intervals.
+
+\subsection{Gated Template-Plus-Residual Decoding and Optional Flow Matching}
+\label{sec:decoding}
+
+To resolve lead-leg ambiguity before first-step lift-off without blending two
+incompatible trajectories, the slow loop prepares two explicit candidate plans
+$\mathcal{P} = \{\mathbf{X}^{(L)}, \mathbf{X}^{(R)}\} \in \mathbb{R}^{2 \times
+K \times 2 \times 4}$, corresponding to left-lead and right-lead ascent over
+$K=4$ control points spaced by 100~ms (spanning a 300~ms horizon). Each
+control point specifies per-leg parameters $(w_j, a_j, d_j, r_j)$: stair
+mixture weight $w_j \in [0,1]$, amplitude scale $a_j$, phase offset $d_j$, and
+bounded residual coefficient $r_j \in \mathbb{R}$. Each plan carries a unique
+\texttt{plan\_id}, readiness timestamp $t_{\mathrm{ready}}$, and absolute
+expiration timestamp $t_{\mathrm{expire}}$.
+
+Once the fast loop confirms a lead leg $h \in \{L, R\}$, the selected candidate
+is time-anchored to the confirmation instant and interpolated at 100~Hz. For
+each leg $j \in \{L, R\}$, the pre-safety torque command is decoded as
+\begin{equation}
+\begin{aligned}
+  p_j &= (\hat{\phi}_j + d_j) \bmod 1, \\
+  \tau_j^{\mathrm{pre}} &= g_j \Big[ a_j \big( (1 - w_j) f_{\mathrm{flat}}(p_j)
+  + w_j f_{\mathrm{stair}}(p_j) \big) \\
+  &\qquad\quad + \rho_j \tanh(r_j) \Big],
+\end{aligned}
+\label{eq:assistance}
+\end{equation}
+where $f_{\mathrm{flat}}(\cdot)$ and $f_{\mathrm{stair}}(\cdot)$ are
+$C^1$-continuous periodic cubic spline templates (in $\mathrm{N\cdot m}$ with
+explicit flexion/extension sign convention), $g_j \in [0, 1]$ is the
+state-machine gate scalar, and $\rho_j > 0$ is a hardware-validated fixed
+residual cap (initially 10\%--20\% of allowable peak torque). Crucially,
+multiplying the residual term $\rho_j \tanh(r_j)$ by $g_j$ guarantees that
+withdrawal extinguishes both template and residual torque simultaneously. When
+no validated teacher torque is available, amplitude learning and residual
+terms are disabled ($a_j=1, d_j=0, \rho_j=0$) and training supervises gating,
+events, and mixture transitions only.
+
+To test whether multimodal trajectory generation provides additional benefit
+beyond explicit lead-leg conditioning, we implement an optional Conditional
+Flow Matching (CFM) head~\cite{lipman2023flow} sharing the identical
+$[B,2,4,2,4]$ action representation. Training minimizes the velocity-field
+regression loss along the linear interpolation path
+$x_s = (1 - s) x_0 + s x_1$ with $x_0 \sim \mathcal{N}(0, I)$ and
+$s \sim \mathcal{U}(0,1)$:
+\begin{equation}
+  \mathcal{L}_{\mathrm{FM}} =
+  \mathbb{E}_{s, x_0, x_1} \big\| v_\theta(x_s, s, c) - (x_1 - x_0) \big\|_2^2,
+  \label{eq:cfm}
+\end{equation}
+where $c$ is the causal fusion readout and physical execution time is strictly
+separated from flow time $s$. At inference, a fixed 4-step Euler integrator
+(ablated across 2/4/8 steps) maps noise to normalized unconstrained coordinates
+before bounded projection. We pre-register a strict retention criterion: CFM
+replaces dual-candidate deterministic regression only if it reduces primary
+timing or torque error by at least 10\% with subject-level confidence support
+without increasing false activations, missed ascents, or deadline overruns.
+
+\subsection{Revocable Applicability State Machine and Independent Safety Layer}
+\label{sec:fsm}
+
+Learned probabilities provide continuous evidence but never directly actuate
+torque. Instead, fast-loop execution is governed by an explicit six-state
+finite-state machine summarized in Table~\ref{tab:fsm}. Critically,
+\texttt{PREPARE} caches candidate plans without releasing stair-ascent torque.
+Transitioning into \texttt{ACTIVE} requires four simultaneous conditions:
+(i) path-relevant prior or valid handheld request; (ii) corroborated fast-loop
+stair-entry kinematic evidence (never a generic level-walking lift-off alone);
+(iii) an unexpired candidate plan ($t \le t_{\mathrm{expire}}$); and (iv) no
+active revocation or fault. Any revocation edge, stop/turn detection, or stale
+IMU/plan immediately transitions the controller to \texttt{WITHDRAW}, ramping
+$g_j \to 0$ on the next 100~Hz tick and permanently invalidating cached
+candidates so a revoked plan can never be resurrected. Returning via
+\texttt{RECOVER} requires sustained fresh evidence and a newly issued
+\texttt{plan\_id}.
+
+\begin{table}[!t]
+\centering
+\caption{Prepare--Confirm--Withdraw--Recover State Machine}
+\label{tab:fsm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{State} & \textbf{Entry / Exit Condition} & \textbf{Torque Policy} \\
+\midrule
+\texttt{IDLE} & No valid preparation & Baseline level / zero \\
+\texttt{PREPARE} & Sustained $p_{\mathrm{prepare}}$ or request & Cache plans; no stair torque \\
+\texttt{ACTIVE} & Kinematic confirm + valid plan + no revoke & Anchor \& decode selected leg \\
+\texttt{WITHDRAW} & Revoke, stop/turn, or stale IMU/plan & Ramp $g_j\!\to\!0$; purge plans \\
+\texttt{RECOVER} & Fresh sustained evidence + new \texttt{plan\_id} & Smooth blend from safe state \\
+\texttt{FAULT} & E-stop or MCU/actuator fault & Hardware disable; manual reset \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Downstream of the decoder, an independent safety layer---mirrored in offline
+replay and enforced in hardware on an STM32 MCU---projects every command onto
+hard physical constraints:
+\begin{equation}
+  |\tau_j^{\mathrm{cmd}}[k]| \le \tau_{\max},
+  \quad
+  \frac{|\tau_j^{\mathrm{cmd}}[k] - \tau_j^{\mathrm{cmd}}[k-1]|}{\Delta t} \le R_{\max},
+  \label{eq:safety}
+\end{equation}
+with monotonic session/sequence validation, CRC checks, non-finite input
+rejection, and freshness watchdogs (e.g., IMU age $>30$~ms or slow-plan age
+$>250$~ms triggers controlled ramp-down over
+$T_{\mathrm{ramp}} \ge |\tau_{\mathrm{start}}| / R_{\mathrm{down}}$;
+continuous 30~ms loss of fresh fast-loop packets triggers MCU fault ramp-down;
+hardware E-stop cuts actuator enable directly). We note explicitly that torque
+and slew-rate bounds ensure bounded actuation but do not by themselves
+constitute a formal human-in-the-loop passivity proof.
+
+\subsection{Three-Stage Training and Closed-Loop Shift Mitigation}
+\label{sec:training}
+
+Training proceeds in three stages under strict subject- and staircase-disjoint
+splits:
+\begin{enumerate}
+  \item \textbf{Stage 1 (Fast Gait TCN and Vision Branch):} Train the fast TCN
+  with
+  \begin{equation}
+    \mathcal{L}_{\mathrm{fast}} =
+    \mathcal{L}_{\mathrm{phase}} + \mathcal{L}_{\mathrm{toeoff}}
+    + 0.5\mathcal{L}_{\mathrm{state}} + 0.1\mathcal{L}_{\mathrm{unit}},
+    \label{eq:lfast}
+  \end{equation}
+  where $\mathcal{L}_{\mathrm{phase}} = 1 - \hat{\mathbf{u}}^\top \mathbf{u}$
+  is evaluated only on valid periodic intervals, $\mathcal{L}_{\mathrm{toeoff}}$
+  is class-weighted binary cross-entropy, and $\mathcal{L}_{\mathrm{unit}} =
+  (\|\hat{\mathbf{u}}\|_2 - 1)^2$. In parallel, train the lightweight vision
+  encoder with $\mathcal{L}_{\mathrm{vision}} = \mathcal{L}_{\mathrm{terrain}}
+  + \mathcal{L}_{\mathrm{path}}$.
+  \item \textbf{Stage 2 (IMUDINO Patch Distillation):} Cache masked patch
+  tokens from the frozen IMUDINO-85M teacher and train the 1--3M Tiny Student
+  with
+  \begin{equation}
+    \mathcal{L}_{\mathrm{KD}} =
+    \mathcal{L}_{\mathrm{cosine}} + 0.25\mathcal{L}_{\mathrm{feature}}
+    + 0.5\mathcal{L}_{\mathrm{task}},
+    \label{eq:lkd}
+  \end{equation}
+  aligning normalized patch tokens via a training-time linear projection while
+  retaining task supervision.
+  \item \textbf{Stage 3 (Causal Fusion, Gating, and Action Heads):} Train the
+  fusion Transformer and heads using out-of-fold fast-loop phase predictions
+  (after verifying decoding with ground-truth phase):
+  \begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{\mathrm{fusion}} ={}&
+    \mathcal{L}_{\mathrm{prepare}} + 2\mathcal{L}_{\mathrm{applicable}}
+    + \mathcal{L}_{\tau} \\
+    &+ 0.1\mathcal{L}_{\mathrm{continuity}}
+    + 0.05\mathcal{L}_{\mathrm{residual}} \\
+    &+ 0.5\mathcal{L}_{\mathrm{negative}},
+  \end{aligned}
+  \label{eq:lfusion}
+  \end{equation}
+  where $\mathcal{L}_{\tau}$ is Huber loss normalized by reference torque
+  scale, $\mathcal{L}_{\mathrm{continuity}}$ penalizes control-point jumps,
+  $\mathcal{L}_{\mathrm{residual}}$ regularizes residual magnitude (opened only
+  after template weights converge), and $\mathcal{L}_{\mathrm{negative}}$
+  penalizes premature gating on non-applicable windows.
+\end{enumerate}
+
+To mitigate closed-loop covariate shift~\cite{ross2011dagger}, we combine three
+measures: (i) conditioning the slow loop on past ready measured/commanded
+torques; (ii) physics-consistent augmentations (sensor mounting rotations
+$\pm 5^\circ$ to $\pm 15^\circ$, calibrated noise scaling, time-consistent
+speed scaling $0.85$--$1.15\times$ with synchronized label warping, IMU
+dropouts, and visual delays); and (iii) after benchtop verification, three
+constrained DAgger rounds on training-split wearers where a validated teacher
+relabels states visited by the deployed student policy.
+
+\section{Experimental Protocol}
+\label{sec:protocol}
+
+Evaluation is structured into four progressive tiers separating causal
+correctness, representation efficiency, hardware safety, and human-in-the-loop
+biomechanical benefit.
+
+\subsection{Tier 1: Offline Matched-Approach Adversarial Evaluation}
+Following a 4-subject $\times$ 2-staircase pilot (240 trials, excluded from
+locked test splits) to verify synchronization and labeling reliability, the
+offline dataset spans 24 independent participants across 8 physically distinct
+staircases (4,680 main trials; 5,760 trials including unseen-subject/seen-stair
+and seen-subject/unseen-stair diagnostic splits). Training uses 14 subjects on
+4 staircases (3,360 trials), validation uses 4 unseen subjects on 1 unseen
+staircase (240 trials), and the primary locked test evaluates 6 unseen subjects
+on 3 unseen staircases (1,080 trials). Each subject--staircase cell executes 60
+randomized, mutually exclusive trials: left-lead ascent (8), right-lead ascent
+(8), approach-and-stop (8), approach-and-turn 90$^\circ$/180$^\circ$ (8),
+pass-by (8), camera occlusion/stale-frame perturbations (10), and handheld
+request-then-revoke/recover trials (10). Handheld usage is decorrelated from
+outcomes during collection. Thresholds are selected via subject-grouped
+cross-validation on training splits and locked prior to test evaluation, with
+clustered confidence intervals reported across subjects and staircases.
+
+\subsection{Tier 2: Controlled Ablation Studies}
+On identical held-out splits, templates, and safety constraints, we conduct
+four controlled ablations: (i) \emph{Gating}: rule-based gate vs.\ direct
+vision switching vs.\ learned applicability gate; (ii) \emph{Representation and
+Edge Efficiency}: randomly initialized Tiny Student vs.\ frozen IMUDINO-85M
+teacher vs.\ distilled Tiny Student, reporting Raspberry Pi~5 P50/P95/P99
+latency, deadline overrun rate, and thermal throttling; (iii) \emph{Modality
+Permissions}: IMU-only, IMU+handheld, IMU+vision, and full multimodal; and
+(iv) \emph{Action Head}: single-candidate regression vs.\ explicit dual-candidate
+regression vs.\ CFM (reported separately for known and ambiguous lead-leg
+intervals without post-hoc oracle candidate selection).
+
+\subsection{Tier 3: Hardware-in-the-Loop (HIL) Stress Testing}
+Before human wear, the Raspberry Pi~5 (Ubuntu Server 24.04, ROS~2 Jazzy, CPU
+core isolation for the 100~Hz fast loop) and STM32 safety MCU undergo benchtop
+HIL testing under injected packet loss, slow-loop stalls, stale timestamps,
+revocation edges, and E-stop triggers, verifying torque tracking RMSE,
+$|d\tau/dt|_{\max}$, watchdog ramp-down bounds, and hardware disable latency.
+
+\subsection{Tier 4: Human-in-the-Loop Closed-Loop Wearable Evaluation}
+Controlled overground and stair-approach trials compare Zero-Torque, the
+rule-based baseline, and the proposed controller (8--12 participants for
+engineering feasibility; budgeted for 20--24 participants if claiming powered
+electromyographic reductions). Primary measurements include bilateral surface
+EMG (rectus femoris, gluteus maximus/biceps femoris, analyzed separately for
+first-step ascent vs.\ steady-state ascent and normalized per subject),
+exoskeleton positive and negative mechanical work (reported separately without
+equating positive work to metabolic savings), and blinded Likert/NASA-TLX
+subjective ratings. Table~\ref{tab:metrics} lists all pre-registered metrics.
+
+\begin{table}[!t]
+\centering
+\caption{Pre-Registered Primary and Secondary Evaluation Metrics}
+\label{tab:metrics}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Metric} & \textbf{Definition / Reporting Scope} \\
+\midrule
+Non-ascent false-activation & Trial-level rate per stop, turn, and pass-by \\
+First-step timing error & Actual stair-assist onset vs.\ true first lift-off \\
+Preparation lead time & Sustained $p_{\mathrm{prepare}}$ to first lift-off (+ miss rate) \\
+Revocation latency (2-stage) & Revoke edge to ramp onset \& low-torque threshold \\
+Unintended torque integral & $\int \sum_j |\tau_j|\,dt$ ($\mathrm{N\cdot m\cdot s}$) on non-ascent \\
+Torque \& safety audit & Pre-gate, post-safety, and measured torque; $|d\tau/dt|_{\max}$ \\
+Edge compute profile & P50/P95/P99 latency, overrun rate, thermal state \\
+Human-in-the-loop metrics & First-step \& steady sEMG; $+$/$-$ mechanical work \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results}
+\label{sec:results}
+% Insert quantitative offline replay, ablation, HIL benchtop, and human-in-the-loop
+% results with subject- and staircase-clustered uncertainty estimates after experiments.
+Experimental data collection, model distillation, benchtop HIL testing, and
+human-in-the-loop wearable trials are scheduled following the locked protocol in
+Section~\ref{sec:protocol}. Quantitative findings and uncertainty estimates
+will be reported here upon completion of each validation tier.
+
+\section{Discussion}
+\label{sec:discussion}
+% Expand with empirical failure-mode analysis once experiments complete.
+Three architectural and physical boundaries merit explicit consideration during
+deployment. First, bilateral thigh IMUs provide strong kinematic signatures for
+brisk stops and turns, but slow, small-angle, or shuffling turns may remain
+ambiguous; accordingly, the applicability gate defines an explicit operating
+envelope rather than claiming universal nonperiodic recognition. Second,
+deterministic offline replay verifies causality, scheduling invariants, and
+command safety under identical message traces, but cannot substitute for
+closed-loop human trials because applied torque alters subsequent thigh
+kinematics. Third, while smart-glasses cameras offer ergonomic first-person
+views, head-turn parallax and wireless stream jitter require empirical
+characterization before replacing a body-fixed UVC camera in the primary slow
+loop.
+
+\section{Conclusion}
+\label{sec:conclusion}
+% Summarize empirical findings after evaluation.
+We presented a dual-rate, revocable multimodal control framework for bilateral
+hip exoskeletons targeting ambiguous level-to-stair transitions. By separating
+10~Hz multimodal candidate preparation from 100~Hz causal kinematic
+confirmation under readiness-time alignment, enforcing non-resurrectable
+withdrawal via an explicit applicability state machine, and isolating hard
+torque and slew-rate invariants on an independent MCU safety layer, the
+framework establishes an auditable foundation for safe, timely wearable
+assistance.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

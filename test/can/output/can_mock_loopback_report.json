@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "platform": "rpi4b_ubuntu24_jazzy",
+  "test": "loopback",
+  "mock": true,
+  "interface": "can0",
+  "extended": true,
+  "sent": 50,
+  "received": 50,
+  "loss_count": 0,
+  "payload_errors": 0,
+  "passed": true,
+  "rtt_ms": {
+    "count": 50,
+    "min": 0.05,
+    "max": 0.09,
+    "mean": 0.07,
+    "p50": 0.07,
+    "p95": 0.09,
+    "p99": 0.09
+  },
+  "scope": "SocketCAN own TX echo timing; does not establish external wiring, ACK, or peer reception. Test on isolated bench bus only."
+}
