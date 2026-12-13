@@ -8,6 +8,90 @@
 
 **当前进度**　树莓派 4B 已跑通 USB 相机、Rokid 蓝牙和视觉基准，并已验证 USB 手柄及手柄 + HZXC 相机到笔记本的 `exo_viz` raw LAN 流；MCP2515 12 MHz HAT 待配置 overlay 并重启。下一步在无助力条件下验证双腿 IMU、关节反馈、手柄与视频的同步记录。整机台架、人体先导采集和穿戴闭环仍待完成。
 
+## 快速启动与程序入口（Startup Interfaces）
+
+**日常从本机 Ubuntu 图形化总控台开始，可直接启停树莓派！** 以下命令均从各自机器的仓库根目录执行；`<...>` 替换为实际配置，表内 `{a|b}` / `[--check]` 表示选择项 / 可选项，不是要粘贴执行的 Shell 语法。原有第 1–7 节编号与锚点保留。
+
+| 启动接口 | 运行位置与入口 | 用途与边界 |
+| --- | --- | --- |
+| ① **本机 Ubuntu 图形化总控台（推荐日常主入口）** | `./scripts/start_exo_console.sh --open`；离线自检 `./scripts/start_exo_console.sh --check`；等价 `exo-console` / `PYTHONPATH=src/exo_viz python3 -m exo_viz dashboard` | SSH 启停 Pi 只读推流、录制服务及独立 HUD；相机、采集、回放、删除与传感器刷新 |
+| ② **树莓派 4B 硬件驱动与双电机切换** | `MOTOR_PROFILE=rs01\|ak10_9_servo\|ak10_9_mit MOTOR_MODE=monitor\|control bash src/exo_hardware/scripts/start_rpi4b_headless.sh [--check]` | `monitor` 零助力被动监听；`control` 无人台架控制，AK 默认 `DRY_RUN=true`；两种电机均有独立 **≤10 N·m** 硬限幅 |
+| ③ **树莓派正式 ROS 2 采集、校验与导出** | `PYTHONPATH=src/exo_il python3 -m exo_il.data_collection {record\|validate\|export}` | 原始传感器与相机试次；完整命令见 [6.2](#62-在-4b-上录制到-microsd)，离线流程见 [6.1](#61-离线采集校验导出) |
+| ④ **Rokid / Ubuntu 桌面 HUD 独立入口** | `PYTHONPATH=src/exo_hud python3 -m exo_hud {run\|send-prompt}` / 安装后 `exo-hud` | 独立只读状态提示；眼镜需要蓝牙 SDK 与配对，桌面可独立预览 |
+| ⑤ **硬件单项测试与总线冲突诊断** | `python3 test/gamepad/rpi_gamepad_test.py {discover\|probe\|mock}`；`python3 test/can/rpi_can_test.py {inspect\|check-bus-ids\|loopback\|sniff\|mock}`；`test/rokid_laptop_test.py`、`test/yolo/rpi_yolo_bench.py` | 手柄、CAN、眼镜和相机/视觉独立验收；loopback 须按第 2.4 节先隔离电机 |
+| ⑥ **离线回放验收与全仓库回归** | `PYTHONPATH=src/exo_il python3 -m exo_il.cli --output /tmp/exo-acceptance`；[6.3 全部 9 套单元测试](#63-开发机回归与离线回放) | 12 场景合成验收与软件回归，不能替代真机验收 |
+
+**① 本机直接启动：**
+
+```bash
+./scripts/start_exo_console.sh --check
+./scripts/start_exo_console.sh --open
+# 新板或更换账户时，使用实际主机名和 SSH 用户
+./scripts/start_exo_console.sh --open \
+  --pi-host '<RPI_HOST>' --pi-user '<RPI_USER>' --pi-motor-type ak10_9_servo
+# 以下是替代入口，选一个运行，勿重复占用 8765 端口
+PYTHONPATH=src/exo_viz python3 -m exo_viz dashboard \
+  --pi-host '<RPI_HOST>' --pi-user '<RPI_USER>' --pi-motor-type ak10_9_servo
+# 在虚拟环境安装 python3 -m pip install -e src/exo_viz 后可用
+exo-console --pi-host '<RPI_HOST>' --pi-user '<RPI_USER>' --pi-motor-type ak10_9_servo
+```
+
+打开 **http://127.0.0.1:8765** 后依次操作：**Test SSH → 选择电机配置（`ak10_9_servo` / `rs01` / `ak10_9_mit`）→ Start/Stop 树莓派 4B 推流与录制服务 → 独立启停 Rokid 眼镜 HUD → 开关摄像头 → 网页或手柄 `Start` 键启停采集 → 历史记录回放与删除 → 各传感器独立刷新重连**。服务启动后仍需点击录制按钮或按手柄 Start（默认 button 7）才开始写入试次；网页录制按钮与 Pi 服务按钮分开。删除前确认备份，活动试次不能删除。
+
+**安全边界：图形总控台仅启停只读遥测 / 摄像头 / 录制 / HUD，绝不自动使能或输出电机力矩。** Pi 必须已有源码、依赖、配置好的免密 SSH 与传感器权限；首次使用核对网页高级设置中的远程仓库和 Python 路径，详见 [2.4 ⑤](#⑤-ubuntu-笔记本lan-图形化遥测)。总控台不会自动部署 ROS 或启动台架力矩驱动。遥测 JSONL 不包含原始视频，正式采集另用③。
+
+**② 切换硬件配置：** 把下面 `ak10_9_servo` 换为 `rs01` 或 `ak10_9_mit` 即切换双电机协议。
+
+```bash
+MOTOR_PROFILE=ak10_9_servo MOTOR_MODE=monitor \
+  bash src/exo_hardware/scripts/start_rpi4b_headless.sh --check
+MOTOR_PROFILE=ak10_9_servo MOTOR_MODE=monitor DRY_RUN=false WITH_IMU=true \
+  bash src/exo_hardware/scripts/start_rpi4b_headless.sh
+# 替代模式：无人台架离线 control，仍需 ROS 与 joy；明确不发送 CAN
+MOTOR_PROFILE=ak10_9_servo MOTOR_MODE=control DRY_RUN=true \
+  bash src/exo_hardware/scripts/start_rpi4b_headless.sh
+```
+
+`monitor` 仅接收、不主动请求电机反馈；`control` 默认手动使能，RS01 默认真实 CAN、AK 默认离线。实物控制前按 [AK 台架指南](docs/AK10_9_V3_SETUP_GUIDE.md)完成检查并降低 YAML 限值，不把 ≤10 N·m 上限当作起始测试力矩。
+
+**③ 正式采集：** 先按 [6.2](#52-在-4b-上录制到-microsd)启动 ROS 传感器/相机发布者并激活采集环境，然后执行：
+
+```bash
+export PYTHONPATH="src/exo_il:${PYTHONPATH:-}"
+EXO_TRIAL="bench_$(date +%Y%m%d_%H%M%S)"
+python3 -m exo_il.data_collection record --source ros2 \
+  --subject bench --stair rig --trial-id "$EXO_TRIAL" \
+  --scenario level_walk --duration-s 25 --out-dir "$HOME/exo_recordings"
+EXO_DATASET="$HOME/exo_recordings/bench/rig/$EXO_TRIAL"
+python3 -m exo_il.data_collection validate --dataset-root "$EXO_DATASET"
+python3 -m exo_il.data_collection export --dataset-root "$EXO_DATASET" \
+  --out-manifest "$HOME/exo_recordings/$EXO_TRIAL-manifest.json"
+```
+
+**④ HUD 与⑤单项诊断：** 以下入口相互独立，按需选用；HUD UDP 使用 9871，避免与看板 9870 冲突。
+
+```bash
+# 本机桌面模拟预览
+PYTHONPATH=src/exo_hud python3 -m exo_hud run --display ubuntu --source mock
+# Pi 眼镜：先配对并配置实际蓝牙参数，接收同一推流的 HUD 副流
+PYTHONPATH=src/exo_hud:src/rokid_rpi_bt python3 -m exo_hud run \
+  --display rokid --source udp --host 127.0.0.1 --port 9871
+PYTHONPATH=src/exo_hud:src/rokid_rpi_bt python3 -m exo_hud send-prompt \
+  --display rokid --text '准备采集'
+python3 test/gamepad/rpi_gamepad_test.py discover
+python3 test/gamepad/rpi_gamepad_test.py probe --device /dev/input/js0 --duration-s 15
+python3 test/gamepad/rpi_gamepad_test.py mock
+python3 test/can/rpi_can_test.py inspect
+python3 test/can/rpi_can_test.py check-bus-ids \
+  --motor-type ak10_9_servo --motor-ids 1 2 --imu-protocol mi1 --imu-ids 1 2
+python3 test/can/rpi_can_test.py sniff --interface can0 --duration-s 10
+python3 test/can/rpi_can_test.py mock
+python3 test/rokid_laptop_test.py --help
+python3 test/yolo/rpi_yolo_bench.py --help
+```
+
+眼镜实测与 YOLO 模型压测参数分别见 [眼镜工具](test/README.md)和 [视觉压测](test/yolo/README.md)；CAN `loopback` 接线与命令见 [CAN 测试](test/can/README.md)。⑥ 的可复制完整回归命令集中在 [6.3](#63-开发机回归与离线回放)。
+
 ## 1. 建议采用的整机配置
 
 | 部件 | 本轮选型与目标配置 | 依据与当前状态 |
@@ -267,7 +351,9 @@ rokid-bt toast --mac '<CLASSIC_MAC>' --uuid '<RFCOMM_UUID>' --transport socket \
 
 当前眼镜实测服务 UUID 为 `6f09b1e1-446d-4fa7-b0f1-1e7e122f6c2d`、Channel `3`；新眼镜需重新发现，已绑定设备可能不广播 BLE 引导服务。状态 HUD / Toast 入口为 [src/exo_hud/](src/exo_hud/)，支持眼镜提示和 Ubuntu 桌面显示，运行参数用 `PYTHONPATH=src/exo_hud python3 -m exo_hud --help` 核对。HUD 显示 REC/IDLE 录制指示，开始/停止事件通过 Rokid Toast 提示；需使用同一录制遥测副流，核对眼镜提示与手柄、看板及落盘状态一致。Toast 已有实测证据，自定义 HUD 与全链路联动仍需真机验收；眼镜不作为连续主视觉源，掉线不应中断采集。
 
-#### ⑤ Ubuntu 笔记本：LAN 图形化遥测
+<a id="⑤-ubuntu-笔记本lan-图形化遥测"></a>
+
+#### ⑤ Ubuntu 笔记本：LAN 图形化遥测与控制中心
 
 [src/exo_viz/](src/exo_viz/) 提供 4B 遥测推流与笔记本图形化看板入口，查看双腿 IMU、双电机、手柄、相机与提示状态。笔记本保持 Ubuntu 22.04，**无需重装 ROS 2 Jazzy**；4B 采集并通过 LAN 发送遥测，笔记本使用独立 Python 环境运行看板。两机在同一可互通网段，核对监听地址、端口及防火墙。看板支持远程录制开始/停止，以及归档列表 Replay / Delete；传感器展示保持只读，录制控制不改变电机使能或力矩。删除前核对试次和备份；活动试次不能删除。
 
@@ -280,7 +366,46 @@ source ~/.venvs/exo-view/bin/activate
 python3 -m pip install -e src/exo_viz -e src/exo_hud
 ```
 
-使用支持 `--also-hud-host` 的版本验证下面的显示链路；先在笔记本启动看板，再在 4B 启动推流：
+**推荐统一启动**（自动管理 Pi SSH 进程和远程控制目标）：
+
+```bash
+./scripts/start_exo_console.sh --check
+./scripts/start_exo_console.sh --open \
+  --pi-host '<RPI_HOST>' --pi-user '<RPI_USER>' --pi-motor-type ak10_9_servo
+# 高级路径 / 多网卡设置使用 dashboard CLI；脚本不转发这些高级参数
+PYTHONPATH=src/exo_viz python3 -m exo_viz dashboard \
+  --pi-host '<RPI_HOST>' --pi-user '<RPI_USER>' --pi-motor-type ak10_9_servo \
+  --pi-repo '~/exo_IL' --pi-python '~/.venvs/exo-capture/bin/python' \
+  --laptop-host '<LAPTOP_IP>'
+```
+
+以上启动方式选一个。脚本解释器顺序为 `EXO_PY` → conda `exo-control` → `python3`；仅 `--open` 自动打开浏览器，`--check` 不启动服务、不联网。脚本支持 `--host`、`--port`、`--udp-port`、`--pi-host`、`--pi-user`、`--pi-ssh-key`、`--pi-motor-type`、`--recordings-dir`、`--demo`、`--open`、`--check`、`--help`（或 `-h`）。`exo-console` 等价于 dashboard 子命令，不能接收脚本专用 `--open` / `--check`。
+
+默认 SSH 为 `lycraspi@lycraspi.local`，远程源码 `~/exo_il_rpi`，推流 Python `~/yolo_bench/.venv/bin/python`；HUD Python / Rokid 仓库为 `~/rokid_rpi_bt/.venv/bin/python` / `~/rokid_rpi_bt`。新板须在网页高级设置中改为实际路径。SSH 使用公钥及 BatchMode，不提供密码输入框。多网卡时填写 Laptop IP。启动成功后，确认实时遥测和设备就绪状态；Running 仅表示 SSH 子进程尚在运行。
+
+`--camera-off` **仅用于 `exo_viz stream`**，不能传给 dashboard 或一键脚本。总控台中取消 Start Camera，或 `/api/pi/start` 配置 `{"camera_off":true}`，即可启动时关闭相机；之后可独立开关。手动启动示例：
+
+```bash
+PYTHONPATH=src/exo_viz python3 -m exo_viz stream --source raw \
+  --target-host '<LAPTOP_IP>' --motor-type ak10_9_servo --camera-off \
+  --recordings-dir "$HOME/exo_recordings" --control-host 127.0.0.1 --control-port 9872
+```
+
+总控台 HTTP 默认 `127.0.0.1:8765`；自动启动的 Pi 控制服务供可信 LAN 访问（默认 9872），遥测发到笔记本 UDP 9870，HUD 副流发到 Pi 回环 UDP 9871。各 API 均校验 Host / Origin / Referer，无额外认证或 TLS。
+
+| 方法 | API | 用途 / 请求体 |
+| --- | --- | --- |
+| GET | `/api/pi/status` | 配置、进程状态、错误与日志 |
+| POST | `/api/pi/probe`、`/api/pi/start` | Test SSH / 启动；可传 `PiLaunchConfig` 字段，如 `{"motor_type":"ak10_9_servo","camera_off":true}` |
+| POST | `/api/pi/stop` | `{}`；停止推流及 HUD，清除远程目标 |
+| POST | `/api/pi/hud/start`、`/api/pi/hud/stop` | 独立启停 HUD；start 可传配置，stop 使用 `{}` |
+| GET | `/api/camera/status`、`/api/sensors/status` | 相机与各传感器状态 |
+| POST | `/api/camera/start`、`/api/camera/stop` | `{}`；独立开关相机 |
+| POST | `/api/sensors/refresh` | `{"sensor":"all"}`；也支持 `imu`、`imu_left`、`imu_right`、`motors`、`can`、`gamepad`、`camera` |
+
+raw 刷新会重开对应设备；CAN 仍只接收，相机 OFF 时刷新不强行打开。ROS 模式只报告话题新鲜度，关闭相机只停止此订阅者处理，不停止外部 ROS 相机发布者。HUD 独立停止不影响推流；Stop Pi 会停止两者。关闭总控台也会尝试清理远端，同一 Pi 用户下匹配的其他 stream/HUD 实例可能被一起停止，因此只运行一个控制中心。
+
+**手动 ROS 2 推流方式**：用于已有 ROS 发布者的链路，替代上面的自动启动；不要同时启动两套推流/相机实例。先在笔记本启动看板，再在 4B 启动推流：
 
 ```bash
 # 笔记本（已安装 src/exo_viz 的环境），浏览器打开 http://127.0.0.1:8765
@@ -346,7 +471,7 @@ PYTHONPATH=src/exo_il python3 -m exo_il.data_collection validate --dataset-root 
 | 4B + Rokid | 三档连续单拍仅 0.07–0.14 fps，单帧 P50 约 1.55–1.70 s。[眼镜样图](test/output/rpi_photo.webp) | 未达到 ≥5 fps、帧年龄 P95 ≤200 ms 的视觉要求。眼镜掉线时主采集应继续 |
 | 4B + YOLO11n | 320×320 FP32、4 线程、60 帧，端到端 7.52 fps，推理 P95 124.84 ms。[原始指标](test/yolo/output/rpi_yolo_metrics.json) | 尚不能支撑 10 Hz 慢环。该测试只衡量吞吐，不提供楼梯识别精度 |
 | 控制与训练 | 已实现双速率回放、状态机、三阶段训练、ROS 2 桥、日志与导出。12 个合成场景离线验收通过 | GTX 1650 冒烟记录见[软件交接](docs/HANDOFF.md)。真实教师权重、实采训练和边缘延迟待验证 |
-| 本地回归（2026-12-13） | 已验证 `exo_il`、`exo_hardware`（含 Pi 4B arm64，68/68 PASS）、`rokid_rpi_bt`、`exo_hud`、`exo_viz`、`test/gamepad`、`test/can`、笔记本 Rokid 工具（`test/rokid_laptop_test.py`，回归入口 `test/test_rokid_laptop_unit.py`）与 `test/yolo` | 完整发现入口见第 6.3 节；CUDA 测试按开发机环境跳过，离线回归不替代整机验收 |
+| 本地回归（2026-12-13） | 全部 9 套共 553 项在开发机完整通过（0 失败、0 错误、0 跳过，含 `test/viz` 111 项全部 socket 与子进程测试）；12 场景合成验收通过 | 分套数量见 [6.3](#63-开发机回归与离线回放)；离线结果不替代整机验收 |
 | 4B + 手柄（2026-12-13） | `Flydigi Dune Fox`（Xbox 360 手柄）已在 `/dev/input/js0` 验证 | 继续验收采集按钮映射、断连与硬线急停 |
 | 4B → Ubuntu 笔记本（2026-12-13） | `exo_viz` 的 live LAN `raw` 流已验证手柄 + HZXC 摄像头 | ROS 话题、CAN 反馈与眼镜联动仍需独立验收 |
 | 4B + CAN HAT（2026-12-13） | 已确认 MCP2515、12 MHz 晶振；尚待配置 `/boot/firmware/config.txt` overlay 并重启 | 接口枚举、隔离环回和实物总线反馈待验证 |
@@ -505,10 +630,27 @@ python3 -m exo_il.data_collection validate --dataset-root "$EXO_DIR"
 
 ### 6.3 开发机回归与离线回放
 
+2026-12-13 本次在开发机执行以下 **9 套**发现入口，共 **553 项全部通过**（0 失败、0 错误、0 跳过）；核心与其他工具使用 conda `exo-control`，YOLO 使用系统 Python：
+
+| 测试套件 | 发现数量 | 本次结果 |
+| --- | --- | --- |
+| `src/exo_il/tests` | 157 | OK |
+| `src/exo_hardware/tests` | 104 | OK |
+| `src/rokid_rpi_bt/tests` | 39 | OK |
+| `test/hud` | 51 | OK |
+| `test/viz` | 111 | OK（含全部本地 socket 与 SIGTERM 子进程测试） |
+| `test/gamepad` | 23 | OK |
+| `test/can` | 46 | OK |
+| `test`（仅 `test_rokid*.py`） | 16 | OK |
+| `test/yolo` | 6 | OK |
+
+`exo_il.cli` 的 **12 场景验收通过**（`acceptance: true`、无失败检查）。总控台 `--check`、README 全部内部锚点与本地文件链接、Bash 代码块语法及控制台参数核对通过；未连接 Pi 或操作实物硬件。
+
 ```bash
 # 本地开发机可先指定：export EXO_PY=/home/lyc/miniconda3/envs/exo-control/bin/python
 EXO_PY="${EXO_PY:-python3}"
-export PYTHONPATH=src/rokid_rpi_bt:src/exo_hud:src/exo_viz
+export PYTHONPATH=src/exo_il:src/exo_hardware:src/rokid_rpi_bt:src/exo_hud:src/exo_viz
+export PYTHONDONTWRITEBYTECODE=1
 for suite in src/exo_il/tests src/exo_hardware/tests src/rokid_rpi_bt/tests \
   test/hud test/viz test/gamepad test/can
 do
@@ -543,7 +685,8 @@ flowchart LR
 | --- | --- |
 | [项目结构](docs/PROJECT_STRUCTURE.md) · [核心库](src/exo_il/README.md) · [采集源码](src/exo_il/exo_il/data_collection/) | 模型、回放、训练和数据格式 |
 | [硬件驱动](src/exo_hardware/README.md) · [蓝牙 SDK](src/rokid_rpi_bt/README.md) | CAN、IMU、手柄、录制器与眼镜接口 |
-| [状态 HUD / Toast](src/exo_hud/) · [LAN 遥测看板](src/exo_viz/) | 眼镜 / Ubuntu 桌面提示、录制状态、笔记本遥测及录制归档控制 |
+| [一键总控台](scripts/start_exo_console.sh) · [控制中心说明](src/exo_viz/README.md) · [CLI](src/exo_viz/exo_viz/cli.py) | `--open` / `--check`；SSH 启停 Pi、相机、录制归档、传感器刷新与 `/api/pi/*` 接口 |
+| [状态 HUD / Toast](src/exo_hud/README.md) · [硬件启动器](src/exo_hardware/scripts/start_rpi4b_headless.sh) · [AK 台架指南](docs/AK10_9_V3_SETUP_GUIDE.md) | HUD 独立入口、双电机 profile 切换、monitor / control 边界 |
 | [手柄测试](test/gamepad/) · [CAN 测试](test/can/) · [HUD 测试](test/hud/) · [遥测测试](test/viz/) | 4B 接入、环回、被动监听与显示验收 |
 | [眼镜联调](test/README.md) · [视觉压测](test/yolo/README.md) | 独立测试工具及复现方法 |
 | [软件交接](docs/HANDOFF.md) · [4B 实机交接](docs/HANDOFF_20261212.md) · [4B 部署](docs/RPI_SETUP_README.md) | 已完成工作、环境配置及历史测试 |

@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import socket
+import signal
 import struct
 import threading
 import time
@@ -838,7 +839,10 @@ class TelemetrySender:
         self.address = host, port
         self.hud_host = also_hud_host
         self.http_url, self.hud_port = http_url, also_hud_port
-        self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        ipv6 = ':' in host
+        self.socket = socket.socket(socket.AF_INET6 if ipv6 else socket.AF_INET, socket.SOCK_DGRAM)
+        if ipv6 and also_hud_host == '127.0.0.1':
+            self.hud_host = '::ffff:127.0.0.1'
 
     def send(self, packet):
         data = packet.to_json().encode()
@@ -872,20 +876,28 @@ def run_stream(args):
     from .recorder_ctl import RecordingManager, PiControlServer
     manager = RecordingManager(Path(args.recordings_dir or '~/exo_recordings'))
     controls = GamepadRecordingControl(manager, args.record_toggle_btn, args.record_start_btn, args.record_stop_btn)
-    source = (MockSource() if args.source == 'mock' else Ros2Source(controls) if args.source == 'ros2' else
-              RawSource(args.joystick, args.can_iface, args.camera, tuple(args.imu_ids), tuple(args.motor_ids),
-                        tuple(args.motor_signs), args.motor_type, args.ak_kt_output, args.ak_mit_id_mode,
-                        args.ak_mit_temp_offset, args.ak_mit_p_max, args.ak_mit_v_max, args.ak_mit_t_max, controls, camera_enabled=not args.camera_off))
-    if args.camera_off:
-        source.set_camera_enabled(False)
-    sender = TelemetrySender(args.target_host, args.target_port, args.http_url, args.also_hud_port, args.also_hud_host)
-    control_server = None
-    if args.control_port:
-        control_server = PiControlServer(manager, host=args.control_host, port=args.control_port, allowed_hosts=args.control_allowed_hosts, camera_controller=source).start()
-    LOG.info('Streaming %s to %s', args.source, args.http_url or sender.address)
-    seq, deadline = 0, time.monotonic()
+    source = sender = control_server = None
+    stopping = threading.Event()
+    previous_sigterm = None
+    def stop_on_sigterm(signum, frame):
+        stopping.set()
+
+    if threading.current_thread() is threading.main_thread():
+        previous_sigterm = signal.signal(signal.SIGTERM, stop_on_sigterm)
     try:
-        while True:
+        source = (MockSource() if args.source == 'mock' else Ros2Source(controls) if args.source == 'ros2' else
+                  RawSource(args.joystick, args.can_iface, args.camera, tuple(args.imu_ids), tuple(args.motor_ids),
+                            tuple(args.motor_signs), args.motor_type, args.ak_kt_output, args.ak_mit_id_mode,
+                            args.ak_mit_temp_offset, args.ak_mit_p_max, args.ak_mit_v_max, args.ak_mit_t_max, controls, camera_enabled=not args.camera_off))
+        if args.camera_off:
+            source.set_camera_enabled(False)
+        sender = TelemetrySender(args.target_host, args.target_port, args.http_url, args.also_hud_port, args.also_hud_host)
+        control_server = None
+        if args.control_port:
+            control_server = PiControlServer(manager, host=args.control_host, port=args.control_port, allowed_hosts=args.control_allowed_hosts, camera_controller=source).start()
+        LOG.info('Streaming %s to %s', args.source, args.http_url or sender.address)
+        seq, deadline = 0, time.monotonic()
+        while not stopping.is_set():
             try:
                 packet = controls.update(source.sample(seq), capture=args.source == 'mock')
                 manager.record_packet(packet)
@@ -897,14 +909,22 @@ def run_stream(args):
             deadline += 1/args.rate_hz
             delay = deadline-time.monotonic()
             if delay > 0:
-                time.sleep(delay)
+                stopping.wait(delay)
             else:
                 deadline = time.monotonic()
     except KeyboardInterrupt:
         pass
     finally:
-        if control_server:
-            control_server.close()
-        manager.stop()
-        source.close()
-        sender.close()
+        # Keep repeated SIGTERM requests harmless while finalizing all resources.
+        try:
+            for cleanup in (control_server.close if control_server else None,
+                            manager.stop, source.close if source else None,
+                            sender.close if sender else None):
+                if cleanup is not None:
+                    try:
+                        cleanup()
+                    except Exception:
+                        LOG.exception('Stream cleanup failed')
+        finally:
+            if previous_sigterm is not None:
+                signal.signal(signal.SIGTERM, previous_sigterm)

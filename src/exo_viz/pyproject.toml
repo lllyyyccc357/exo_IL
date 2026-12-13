@@ -11,6 +11,7 @@ dependencies = []
 
 [project.scripts]
 exo-viz = "exo_viz.cli:main"
+exo-console = "exo_viz.cli:console_main"
 
 [tool.setuptools.packages.find]
 where = ["."]

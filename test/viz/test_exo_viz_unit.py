@@ -8,6 +8,9 @@ import math
 import os
 from pathlib import Path
 import socket
+import signal
+import sys
+import textwrap
 import shutil
 import subprocess
 import struct
@@ -660,6 +663,9 @@ class InMemoryHttpTests(unittest.TestCase):
     def setUp(self):
         from types import SimpleNamespace
         self.app=DashboardServer.__new__(DashboardServer)
+        self.app._remote_lock=__import__('threading').RLock()
+        from exo_viz.pi_launcher import PiLifecycleManager
+        self.app.pi_manager=PiLifecycleManager(on_remote_url_change=self.app.set_remote_control_url)
         self.app.history=TelemetryHistory()
         self.app.stop=__import__('threading').Event()
         self.app.replay=ManagedReplayController(self.app.history)
@@ -1493,8 +1499,7 @@ assert.equal($('btnCamToggle').textContent,'Stop Camera');
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
-if __name__ == '__main__':
-    unittest.main()
+
 
 
 class SensorRefreshTests(unittest.TestCase):
@@ -1680,3 +1685,336 @@ class SensorRefreshUiTests(unittest.TestCase):
         script = HTML.split('<script>', 1)[1].split('</script>', 1)[0]
         result = subprocess.run(['node', '--check'], input=script, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class PiLauncherTests(unittest.TestCase):
+    def setUp(self):
+        from exo_viz.pi_launcher import PiLaunchConfig, PiLifecycleManager
+        from unittest.mock import Mock
+        self.Config = PiLaunchConfig
+        self.procs = []
+        dns = patch("exo_viz.pi_launcher.socket.getaddrinfo", return_value=[
+            (socket.AF_INET, socket.SOCK_STREAM, 0, "", ("192.168.1.2", 9872))])
+        dns.start()
+        self.addCleanup(dns.stop)
+        def spawn(*args, **kwargs):
+            p = Mock(pid=100+len(self.procs), stdout=io.BytesIO(b'hello\n'))
+            p.poll.return_value = None
+            p.wait.return_value = 0
+            self.procs.append(p)
+            return p
+        self.spawn = Mock(side_effect=spawn)
+        self.runner = Mock(return_value=SimpleNamespace(returncode=0, stdout='ok'))
+        self.url = Mock()
+        self.manager = PiLifecycleManager(PiLaunchConfig(laptop_host='192.168.1.10'), self.url,
+                                          popen=self.spawn, runner=self.runner)
+
+    def tearDown(self):
+        self.manager.close()
+
+    def test_validation(self):
+        for address in ('raspi.local', '192.168.1.2', '2001:db8::1'):
+            self.Config(pi_host=address)
+        fields = ('pi_host', 'pi_user', 'remote_repo', 'remote_python', 'remote_hud_python',
+                  'remote_rokid_repo', 'recordings_dir', 'camera', 'joystick', 'can_iface', 'laptop_host')
+        for field in fields:
+            for bad in ('x;y', '$(id)', '`id`', 'x|id', 'x&y', 'x\ny', 'x y'):
+                with self.subTest(field=field, bad=bad), self.assertRaises(ValueError):
+                    self.Config(**{field: bad})
+        for field in ('pi_host', 'pi_user', 'ssh_key'):
+            with self.assertRaises(ValueError): self.Config(**{field: '-bad'})
+        for field in ('remote_repo', 'remote_python', 'remote_hud_python', 'remote_rokid_repo', 'recordings_dir'):
+            with self.assertRaises(ValueError): self.Config(**{field: '~/../bad'})
+        for field, bad in [('source','x'), ('motor_type','x'), ('rokid_mac','bad'), ('rokid_uuid','bad'),
+                           ('udp_port',1023), ('control_port',65536), ('hud_port',True), ('rate_hz',float('nan')),
+                           ('record_toggle_btn',32), ('rokid_channel',31), ('ssh_key','a\nb'), ('camera_off',1)]:
+            with self.subTest(field=field), self.assertRaises(ValueError): self.Config(**{field: bad})
+        self.assertTrue(self.Config(ssh_key='~/.ssh/id_ed25519').ssh_key.startswith(str(Path.home())))
+        with self.assertRaises(ValueError): self.manager.start({'pi_host': 'x;id'})
+        self.spawn.assert_not_called()
+        self.runner.assert_not_called()
+
+    def test_probe(self):
+        self.assertTrue(self.manager.probe()['reachable'])
+        self.assertEqual(self.runner.call_args.kwargs['timeout'], 5)
+        self.runner.return_value.returncode = 255
+        self.assertFalse(self.manager.probe()['reachable'])
+        self.runner.side_effect = subprocess.TimeoutExpired('ssh', 5)
+        self.assertFalse(self.manager.probe()['reachable'])
+
+    def test_start_stop(self):
+        result = self.manager.start({'camera_off': True})
+        self.assertTrue(result['running'])
+        argv = self.spawn.call_args.args[0]
+        self.assertFalse(self.spawn.call_args.kwargs['shell'])
+        self.assertEqual(argv[-3], '--')
+        self.assertIn('BatchMode=yes', argv)
+        self.assertIn('StrictHostKeyChecking=accept-new', argv)
+        for text in ('--control-host', '--control-allowed-hosts', '--camera-off', 'exo_viz stream', '"$HOME"'):
+            self.assertIn(text, argv[-1])
+        self.assertNotIn('torque_driver', argv[-1])
+        self.url.assert_called_with('http://lycraspi.local:9872')
+        with self.assertRaises(RuntimeError): self.manager.start()
+        self.manager.stop()
+        self.procs[0].wait.assert_called_once_with(timeout=2)
+        self.url.assert_called_with('')
+        self.assertFalse(self.manager.status()['running'])
+
+    def test_hud_and_close(self):
+        self.assertTrue(self.manager.start_hud()['hud_running'])
+        self.assertIn('exo_hud run', self.spawn.call_args.args[0][-1])
+        self.assertFalse(self.manager.status()['running'])
+        self.manager.stop_hud()
+        self.procs[0].wait.assert_called_once_with(timeout=2)
+        self.manager.start({'start_hud': True})
+        self.assertTrue(self.manager.status()['hud_running'])
+        self.manager.close()
+        for proc in self.procs: proc.wait.assert_called_once_with(timeout=2)
+        with self.assertRaises(RuntimeError): self.manager.start()
+
+    def test_exit_and_log_bound(self):
+        self.manager.start()
+        self.manager.logs.extend(str(i) for i in range(70))
+        self.assertEqual(len(self.manager.status()['log_tail']), 40)
+        self.procs[0].poll.return_value = 255
+        self.procs[0].returncode = 255
+        result = self.manager.status()
+        self.assertFalse(result['running'])
+        self.assertIn('255', result['last_error'])
+        self.url.assert_called_with('')
+
+    def test_auto_ip_and_kill_timeout(self):
+        from unittest.mock import MagicMock
+        sock = MagicMock()
+        sock.__enter__.return_value = sock
+        sock.getsockname.return_value = ('192.168.1.10', 123)
+        with patch('exo_viz.pi_launcher.socket.getaddrinfo', return_value=[(socket.AF_INET,socket.SOCK_DGRAM,0,'',('192.168.1.2',9))]), patch('exo_viz.pi_launcher.socket.socket', return_value=sock):
+            self.manager.start({'laptop_host': ''})
+        sock.connect.assert_called_once_with(('192.168.1.2',9))
+        self.procs[0].wait.side_effect = [subprocess.TimeoutExpired('ssh',2), 0]
+        self.runner.side_effect = subprocess.TimeoutExpired('ssh',5)
+        self.manager.stop()
+        self.procs[0].kill.assert_called_once()
+        self.url.assert_called_with('')
+
+    def test_partial_start_failure_cleans_stream(self):
+        original = self.spawn.side_effect
+        def fail_hud(*args, **kwargs):
+            if self.procs:
+                raise OSError('HUD spawn failed')
+            return original(*args, **kwargs)
+        self.spawn.side_effect = fail_hud
+        with self.assertRaises(OSError):
+            self.manager.start({'start_hud': True})
+        self.procs[0].wait.assert_called_once_with(timeout=2)
+        self.assertFalse(self.manager.status()['running'])
+        self.url.assert_called_with('')
+
+    def test_ipv6_only_hostname(self):
+        from unittest.mock import MagicMock
+        sock = MagicMock()
+        sock.__enter__.return_value = sock
+        sock.getsockname.return_value = ('2001:db8::2', 123, 0, 0)
+        addresses = [(socket.AF_INET6, socket.SOCK_DGRAM, 0, '', ('2001:db8::1', 9, 0, 0))]
+        with patch('exo_viz.pi_launcher.socket.getaddrinfo', return_value=addresses), patch('exo_viz.pi_launcher.socket.socket', return_value=sock):
+            self.manager.start({'pi_host': 'ipv6-only.local', 'laptop_host': ''})
+            self.assertIn('--control-host ::', self.spawn.call_args.args[0][-1])
+            # Explicit laptop addresses must not hide AAAA-only Pi DNS either.
+            command = self.manager._command(self.Config(pi_host='ipv6-only.local', laptop_host='192.168.1.10'))
+            self.assertIn('--control-host ::', command)
+        self.assertIn('/src/exo_hardware', command)
+        hud = self.manager._command(self.Config(), hud=True)
+        self.assertIn('--transport socket', hud)
+
+    def test_remote_cleanup_precedes_force_kill_and_joins_reader(self):
+        self.manager.start()
+        proc = self.procs[0]
+        readers = [entry[0] for entry in self.manager.readers.values()]
+        events = []
+        self.runner.side_effect = lambda *a, **kw: events.append(('remote', kw['timeout']))
+        proc.wait.side_effect = [subprocess.TimeoutExpired('ssh', 2), 0]
+        proc.kill.side_effect = lambda: events.append(('kill', None))
+        self.manager.stop()
+        self.assertEqual(events, [('remote', 5), ('kill', None)])
+        self.assertTrue(proc.stdout.closed)
+        self.assertTrue(all(not reader.is_alive() for reader in readers))
+        self.assertFalse(self.manager.readers)
+
+    def test_stop_closes_stalled_log_pipe(self):
+        from unittest.mock import Mock
+        read_fd, write_fd = os.pipe()
+        pipe = os.fdopen(read_fd, 'rb')
+        proc = Mock(pid=123, stdout=pipe)
+        proc.poll.return_value = None
+        proc.wait.return_value = 0
+        self.spawn.side_effect = lambda *args, **kwargs: proc
+        try:
+            self.manager.start()
+            reader = self.manager.readers[proc][0]
+            # Keep the writer open with a partial line, as a stalled SSH may do.
+            os.write(write_fd, b'partial log')
+            self.manager.stop()
+            self.assertFalse(reader.is_alive())
+            self.assertTrue(pipe.closed)
+            self.assertFalse(self.manager.readers)
+        finally:
+            os.close(write_fd)
+            pipe.close()
+
+    def test_ipv6_url_and_sender(self):
+        self.manager.start({'pi_host': '2001:db8::1'})
+        self.url.assert_called_with('http://[2001:db8::1]:9872')
+        self.assertIn('[2001:db8::1]:9872', self.spawn.call_args.args[0][-1])
+        with patch('exo_viz.rpi_streamer.socket.socket') as factory:
+            sender = TelemetrySender('2001:db8::2', also_hud_port=9871)
+            factory.assert_called_once_with(socket.AF_INET6, socket.SOCK_DGRAM)
+            sender.send(MockSource().sample())
+            self.assertEqual(factory.return_value.sendto.call_args.args[1], ('::ffff:127.0.0.1',9871))
+            sender.close()
+
+    def test_hud_before_stream_and_changed_target_rejected(self):
+        self.manager.start_hud()
+        self.manager.start()
+        self.assertTrue(self.manager.status()['hud_running'])
+        self.manager.stop_hud()
+        with self.assertRaises(ValueError):
+            self.manager.start_hud({'pi_host': 'another-pi.local'})
+
+
+class PiHttpTests(unittest.TestCase):
+    request = InMemoryHttpTests.request
+
+    def setUp(self):
+        from exo_viz.pi_launcher import PiLifecycleManager, PiLaunchConfig
+        from unittest.mock import Mock
+        InMemoryHttpTests.setUp(self)
+        self.app.remote_control_url = ''
+        def spawn(*a, **kw):
+            p = Mock(pid=123, stdout=io.BytesIO())
+            p.poll.return_value = None
+            return p
+        self.app.pi_manager = PiLifecycleManager(PiLaunchConfig(laptop_host='192.168.1.10'),
+            self.app.set_remote_control_url, popen=spawn, runner=Mock(return_value=SimpleNamespace(returncode=0, stdout='ok')))
+
+    def tearDown(self):
+        self.app.pi_manager.close()
+        self.app.replay.close()
+
+    def test_endpoints_and_authorities(self):
+        paths = [('GET','status'), ('POST','probe'), ('POST','start'), ('POST','stop'), ('POST','hud/start'), ('POST','hud/stop')]
+        for method, path in paths:
+            endpoint='/api/pi/'+path
+            for headers in ({'host':'evil:8765'}, {'origin':'http://evil'}, {'referer':'http://evil/x'}, {'origin':'null'}):
+                self.assertEqual(self.request(method, endpoint, {} if method=='POST' else None, **headers)[0],403)
+            code, _, body = self.request(method,endpoint,{} if method=='POST' else None)
+            self.assertEqual(code,200,body)
+            if path=='start': self.assertEqual(self.app.remote_control_url,'http://lycraspi.local:9872')
+            if path=='stop': self.assertEqual(self.app.remote_control_url,'')
+        self.assertEqual(self.request('POST','/api/pi/start',{'pi_host':'x;id'})[0],400)
+        self.assertEqual(self.request('POST','/api/pi/start',{})[0],200)
+        self.assertEqual(self.request('POST','/api/pi/start',{})[0],409)
+
+
+class StreamShutdownTests(unittest.TestCase):
+    def test_real_sigterm_finalizes_recording_and_closes_resources(self):
+        script = textwrap.dedent("""
+            import signal, sys
+            from pathlib import Path
+            from unittest.mock import patch
+            from exo_viz import rpi_streamer as stream
+            from exo_viz.cli import parser
+            from exo_viz.recorder_ctl import RecordingManager
+            root = Path(sys.argv[1])
+            class Recorder(RecordingManager):
+                def __init__(self, path):
+                    super().__init__(path)
+                    self.start('sigterm')
+            class Source(stream.MockSource):
+                def close(self):
+                    (root/'source.closed').touch()
+            class Sender:
+                address = ('mock', 0)
+                def __init__(self, *args): pass
+                def send(self, packet): (root/'ready').touch()
+                def close(self): (root/'sender.closed').touch()
+            class Control:
+                def __init__(self, *args, **kwargs): pass
+                def start(self): return self
+                def close(self):
+                    (root/'control.closed').touch()
+                    if sys.argv[2] == 'fail': raise RuntimeError('cleanup failure')
+            def previous(signum, frame): pass
+            signal.signal(signal.SIGTERM, previous)
+            args = parser().parse_args(['stream', '--source', 'mock', '--target-host', '127.0.0.1',
+                '--control-port', '9872', '--recordings-dir', str(root)])
+            with patch.object(stream, 'MockSource', Source), patch.object(stream, 'TelemetrySender', Sender), \
+                 patch('exo_viz.recorder_ctl.RecordingManager', Recorder), patch('exo_viz.recorder_ctl.PiControlServer', Control):
+                stream.run_stream(args)
+            assert signal.getsignal(signal.SIGTERM) is previous
+        """)
+        for mode in ('normal', 'fail'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                proc = subprocess.Popen([sys.executable, '-c', script, temp, mode],
+                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                try:
+                    wait_for(lambda: (root/'ready').exists() or proc.poll() is not None)
+                    self.assertTrue((root/'ready').exists(), 'child exited before streaming')
+                    proc.send_signal(signal.SIGTERM)
+                    stdout, stderr = proc.communicate(timeout=5)
+                    self.assertEqual(proc.returncode, 0, stdout+stderr)
+                    meta = json.loads((root/'sigterm/metadata.json').read_text())
+                    self.assertEqual(meta['status'], 'complete')
+                    self.assertGreater(meta['frames'], 0)
+                    self.assertEqual(len((root/'sigterm/telemetry.jsonl').read_text().splitlines()), meta['frames'])
+                    for name in ('source', 'sender', 'control'):
+                        self.assertTrue((root/(name+'.closed')).exists())
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                    proc.communicate(timeout=5)
+
+
+class PiSettingsUiTests(unittest.TestCase):
+    def test_hud_inputs_payload_and_javascript_syntax(self):
+        from exo_viz.static_ui import HTML
+        from exo_viz.pi_launcher import PiLaunchConfig
+        cfg = PiLaunchConfig()
+        for identifier, field in (('piHudPython', 'remote_hud_python'), ('piRokidRepo', 'remote_rokid_repo')):
+            self.assertIn(f'id="{identifier}" value="{getattr(cfg, field)}"', HTML)
+            self.assertIn(f"{identifier}:'{field}'", HTML)
+        self.assertIn("piAction('start')", HTML)
+        self.assertIn("'hud/stop':'hud/start'", HTML)
+        self.assertIn("['stop','hud/stop'].includes(action)?{}:piOverrides()", HTML)
+        if not shutil.which('node'):
+            self.skipTest('node unavailable')
+        script = HTML.split('<script>', 1)[1].split('</script>', 1)[0]
+        result = subprocess.run(['node', '--check'], input=script, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload_script = script[script.index('const piFields='):script.index('function piDisplay')]
+        result = subprocess.run(['node', '-e', "const $=id=>({value:id,checked:false});"+payload_script+
+            "const c=piOverrides();if(c.remote_hud_python!=='piHudPython'||c.remote_rokid_repo!=='piRokidRepo')process.exit(1)"],
+            text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class ConsoleStartupTests(unittest.TestCase):
+    def test_script_check(self):
+        script=Path(__file__).resolve().parents[2]/'scripts/start_exo_console.sh'
+        self.assertNotIn(b'\r',script.read_bytes())
+        self.assertTrue(os.access(script, os.X_OK))
+        self.assertEqual(subprocess.run(['bash','-n',str(script)],capture_output=True).returncode,0)
+        result=subprocess.run([str(script),'--check'],capture_output=True,text=True,timeout=20)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('no server/network',result.stdout)
+        self.assertEqual(subprocess.run([str(script),'--bad'],capture_output=True).returncode,2)
+        # Block all sockets and subprocess creation inside Python check mode.
+        with tempfile.TemporaryDirectory() as temp:
+            Path(temp,'sitecustomize.py').write_text('import ssl, socket, subprocess\ndef denied(*a, **k): raise AssertionError("side effect")\nsocket.socket=denied\nsubprocess.Popen=denied\n')
+            env=dict(os.environ,EXO_PY=__import__('sys').executable,PYTHONPATH=temp)
+            result=subprocess.run([str(script),'--check','--demo','--open'],env=env,capture_output=True,text=True,timeout=20)
+            self.assertEqual(result.returncode,0,result.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

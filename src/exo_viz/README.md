@@ -353,3 +353,76 @@ Sensor refresh uses the same Host/Origin/Referer allowlist as other control APIs
 Unknown targets return HTTP 400. CAN refresh only opens a receive socket and never
 sends frames; binding success does not imply fresh IMU/motor data. Camera refresh
 respects OFF. ROS refresh reports topic freshness without reopening hardware.
+
+
+## Ubuntu → Raspberry Pi 4B 控制中心（统一入口）
+
+在仓库根目录执行：
+
+```bash
+./scripts/start_exo_console.sh --check
+./scripts/start_exo_console.sh --open
+# 无硬件预览：
+./scripts/start_exo_console.sh --demo --port 8765
+# 显式选择 Python / Pi：
+EXO_PY=/path/to/python ./scripts/start_exo_console.sh \
+  --pi-host lycraspi.local --pi-user lycraspi \
+  --pi-ssh-key ~/.ssh/id_ed25519 --pi-motor-type ak10_9_servo
+```
+
+浏览器访问 `http://127.0.0.1:8765`。脚本优先使用 `EXO_PY`，其次本机
+conda `exo-control` 环境，最后 `python3`，自动设置源码 `PYTHONPATH`。
+`--check` 只解析 Python/Bash 语法、导入模块并检查 CLI 参数，不启动服务、
+不建立网络连接、不写入字节码；`--open` 才调用 `xdg-open`。
+`--help` 列出 `--host`、`--port`、`--udp-port`、`--recordings-dir` 等选项。
+也可安装 `src/exo_viz` 后运行 `exo-console [dashboard 参数]`，或运行
+`python -m exo_viz dashboard` / `exo-viz dashboard`。
+
+页面顶部 **Raspberry Pi 4B Remote Control Center** 提供 Pi Host、SSH User、
+Motor Profile、Start Camera、Start Rokid HUD，以及折叠的路径/IP/蓝牙高级设置。
+先点击 **Test SSH**，再点击 **Start Pi 4B**。开始后相机、录制归档与传感器刷新
+自动指向 Pi 的 HTTP 控制服务。HUD 可以独立启停；页面每两秒刷新状态及最后
+40 行日志。Running 表示 SSH 子进程仍在运行，设备是否就绪请看遥测和日志。
+
+默认 Pi 配置：
+
+| 配置 | 默认值 |
+| --- | --- |
+| SSH | `lycraspi@lycraspi.local` |
+| 仓库 | `~/exo_il_rpi` |
+| Stream Python | `~/yolo_bench/.venv/bin/python` |
+| HUD Python / Rokid 仓库 | `~/rokid_rpi_bt/.venv/bin/python` / `~/rokid_rpi_bt` |
+| 电机反馈协议 | `ak10_9_servo`（可选 `rs01` / `ak10_9_mit`） |
+| 遥测 / HTTP 控制 / HUD UDP | `9870` / `9872` / `9871` |
+| Pi 录制目录 | `~/exo_recordings` |
+
+Pi 上须已有对应源码、Python 环境及传感器/蓝牙依赖，SSH 公钥登录须配置好。
+SSH 使用 BatchMode，不弹密码框；首次主机密钥通过 accept-new 写入 known_hosts，
+已变更密钥会拒绝连接。默认用到 Pi 的出站 UDP 路由推断笔记本 IP；多网卡或
+VPN 环境可填写 Laptop IP，或 CLI `--laptop-host`。CLI 还提供 `--pi-host`、
+`--pi-user`、`--pi-ssh-key`、`--pi-repo`、`--pi-python`、`--pi-motor-type`。
+IPv6 Pi 地址使用带方括号的 HTTP URL；IPv6 遥测接收需通过 dashboard CLI
+设置 `--udp-host ::`，并使用可达的 IPv6 `--laptop-host`。
+
+仅启动只读 `exo_viz stream` 与可选 `exo_hud run`，不使能电机、不启动
+`torque_driver`。远程控制端口面向可信局域网开放，保持笔记本 HTTP 默认回环绑定。
+停止/关闭控制中心会终止本地 SSH 子进程，并有界尝试远程 `pkill -f`
+`[e]xo_viz stream` / `[e]xo_hud run`。该兜底会停止同一 Pi 用户下匹配的其他
+stream/HUD 实例，因此同一 Pi 用户请仅运行一个控制中心。Pi 断电时远程清理
+可能失败，可查看日志；每次 SSH 清理超时为 5 秒。
+
+API（均执行与现有控制接口一致的 Host / Origin / Referer 检查）：
+
+| 方法 | 路径 | 请求 |
+| --- | --- | --- |
+| GET | `/api/pi/status` | 状态、配置、PID、启动时间、错误、日志 |
+| POST | `/api/pi/probe` | 配置覆盖 JSON，5 秒 SSH 探测 |
+| POST | `/api/pi/start` | 配置覆盖 JSON，启动只读遥测，可同时启动 HUD |
+| POST | `/api/pi/stop` | `{}`，停止遥测和 HUD，清除远程控制目标 |
+| POST | `/api/pi/hud/start` | 配置覆盖 JSON，独立启动 HUD |
+| POST | `/api/pi/hud/stop` | `{}`，独立停止 HUD |
+
+覆盖字段使用 `PiLaunchConfig` 的 snake_case 字段名，例如
+`{"pi_host":"lycraspi.local","camera_off":true,"start_hud":true}`。
+未知字段/非法值返回 400，重复启动返回 409，不可信来源返回 403。
+SSH 参数通过 argv 传递，远程参数逐项引用，仅受限路径允许 `~/` 展开。

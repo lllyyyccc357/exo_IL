@@ -19,6 +19,12 @@ def parser():
     d.add_argument('--recordings-dir', default='./exo_recordings')
     d.add_argument('--remote-control-url')
     d.add_argument('--demo', action='store_true')
+    from .pi_launcher import PiLaunchConfig
+    cfg = PiLaunchConfig()
+    for flag, field in [('pi-host', 'pi_host'), ('pi-user', 'pi_user'), ('pi-ssh-key', 'ssh_key'),
+                        ('pi-repo', 'remote_repo'), ('pi-python', 'remote_python'),
+                        ('pi-motor-type', 'motor_type'), ('laptop-host', 'laptop_host')]:
+        d.add_argument('--'+flag, default=getattr(cfg, field))
     s = sub.add_parser('stream', help='Stream read-only telemetry from the Pi or mock source')
     s.add_argument('--source', choices=['mock','raw','ros2'], default='mock')
     s.add_argument('--target-host', default='127.0.0.1')
@@ -61,12 +67,16 @@ def main(argv=None):
             run_stream(args)
         else:
             from .server import DashboardServer
+            from .pi_launcher import PiLaunchConfig
+            pi_config = PiLaunchConfig(pi_host=args.pi_host, pi_user=args.pi_user, ssh_key=args.pi_ssh_key,
+                                       remote_repo=args.pi_repo, remote_python=args.pi_python,
+                                       motor_type=args.pi_motor_type, laptop_host=args.laptop_host, udp_port=args.udp_port)
             roots = list(args.replay_root or [])
             if args.replay:
                 roots.append(Path(args.replay).expanduser().resolve().parent)
             with DashboardServer(args.host, args.port, args.udp_host, args.udp_port,
                                  demo=args.demo, replay_root=roots, allowed_hosts=args.allowed_host,
-                                 recordings_dir=args.recordings_dir, remote_control_url=args.remote_control_url) as app:
+                                 recordings_dir=args.recordings_dir, remote_control_url=args.remote_control_url, pi_config=pi_config) as app:
                 if args.replay:
                     app.replay.load(args.replay)
                 print(f'Dashboard http://{args.host}:{app.http_address[1]} · UDP {app.udp_address}', flush=True)
@@ -77,3 +87,9 @@ def main(argv=None):
                     pass
     except (OSError, ValueError) as exc:
         p.error(str(exc))
+
+
+def console_main(argv=None):
+    """Installed exo-console entrypoint opens the laptop control center."""
+    import sys
+    return main(['dashboard', *(sys.argv[1:] if argv is None else argv)])

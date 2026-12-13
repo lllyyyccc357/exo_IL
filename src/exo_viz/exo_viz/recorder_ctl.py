@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import socket
 import threading
 import time
 from urllib.parse import unquote, urlsplit
@@ -237,7 +238,12 @@ class PiControlServer:
     def __init__(self, manager, host='127.0.0.1', port=9872, allowed_hosts=None, camera_controller=None):
         self.camera_controller = camera_controller
         self.manager = manager
-        self.http = ThreadingHTTPServer((host, port), self._handler())
+        server_class = ThreadingHTTPServer
+        if ':' in host:
+            class IPv6HTTPServer(ThreadingHTTPServer):
+                address_family = socket.AF_INET6
+            server_class = IPv6HTTPServer
+        self.http = server_class((host, port), self._handler())
         port = self.http.server_address[1]
         try:
             loopback = ipaddress.ip_address(host).is_loopback

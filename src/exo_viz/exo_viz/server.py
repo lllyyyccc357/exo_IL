@@ -19,6 +19,8 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
+from .pi_launcher import PiLaunchConfig, PiLifecycleManager
+
 from .recorder_ctl import RecordingManager, validate_trial_id
 
 from .schema import TelemetryHistory, TelemetryPacket, safe_json_loads
@@ -84,10 +86,12 @@ class DashboardServer:
     """Embeddable server. Pass HTTP/UDP ports 0 for isolated integration tests."""
     def __init__(self, host='127.0.0.1', port=8765, udp_host='0.0.0.0', udp_port=9870,
                  max_points=600, demo=False, replay_root=None, allowed_hosts=None,
-                 recordings_dir='./exo_recordings', remote_control_url=None):
+                 recordings_dir='./exo_recordings', remote_control_url=None, pi_config=None):
         self.recorder = RecordingManager(Path(recordings_dir))
         self.recordings_dir = self.recorder.root
+        self._remote_lock = threading.RLock()
         self.remote_control_url = (remote_control_url or '').rstrip('/')
+        self.pi_manager = PiLifecycleManager(pi_config, self.set_remote_control_url)
         if self.remote_control_url:
             parts = urlsplit(self.remote_control_url)
             if parts.scheme not in ('http', 'https') or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
@@ -114,7 +118,7 @@ class DashboardServer:
             self.allowed_hosts = {f'[{name}]:{bound_port}' if ':' in name else
                                   f'{name.lower()}:{bound_port}' for name in names}
             self.allowed_hosts.update(str(h).lower() for h in (allowed_hosts or ()))
-            self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.udp = socket.socket(socket.AF_INET6 if ':' in udp_host else socket.AF_INET, socket.SOCK_DGRAM)
             self.udp.bind((udp_host, udp_port))
             self.udp.settimeout(.2)
             roots = [self.recordings_dir] if replay_root is None else ([replay_root] if isinstance(replay_root, (str, Path)) else list(replay_root))
@@ -126,6 +130,24 @@ class DashboardServer:
             if self.udp:
                 self.udp.close()
             raise
+
+    @property
+    def remote_control_url(self):
+        with self._remote_lock:
+            return self._remote_control_url
+
+    @remote_control_url.setter
+    def remote_control_url(self, url):
+        self.set_remote_control_url(url)
+
+    def set_remote_control_url(self, url):
+        url = (url or '').rstrip('/')
+        if url:
+            parts = urlsplit(url)
+            if parts.scheme not in ('http', 'https') or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+                raise ValueError('remote control URL must be an HTTP(S) base URL')
+        with self._remote_lock:
+            self._remote_control_url = url
 
     @property
     def http_address(self):
@@ -153,10 +175,11 @@ class DashboardServer:
             return True
 
     def _remote(self, path, method='GET', data=None, raw=False):
-        if not self.remote_control_url:
+        remote_url = self.remote_control_url
+        if not remote_url:
             raise ValueError('remote control is not configured')
         body = json.dumps(data).encode() if data is not None else None
-        request = Request(self.remote_control_url+path, data=body, method=method,
+        request = Request(remote_url+path, data=body, method=method,
                           headers={'Content-Type': 'application/json'})
         try:
             with urlopen(request, timeout=5.) as response:
@@ -311,6 +334,8 @@ class DashboardServer:
                 try:
                     if path == '/':
                         return self._send(HTML, mime='text/html; charset=utf-8')
+                    if path == '/api/pi/status':
+                        return self._send(app.pi_manager.status())
                     if path == '/api/sensors/status':
                         return self._send(app.sensors())
                     if path == '/api/camera/status':
@@ -373,6 +398,13 @@ class DashboardServer:
                     if not isinstance(data, dict):
                         raise ValueError('JSON object required')
                     path = urlsplit(self.path).path
+                    if path.startswith('/api/pi/'):
+                        pi_actions = {'/api/pi/probe': app.pi_manager.probe, '/api/pi/start': app.pi_manager.start,
+                                      '/api/pi/stop': lambda _: app.pi_manager.stop(),
+                                      '/api/pi/hud/start': app.pi_manager.start_hud,
+                                      '/api/pi/hud/stop': lambda _: app.pi_manager.stop_hud()}
+                        if path in pi_actions:
+                            return self._send(pi_actions[path](data))
                     if path == '/api/sensors/refresh':
                         return self._send(app.sensors(data.get('sensor', 'all'), refresh=True))
                     if path in ('/api/camera/start', '/api/camera/stop'):
@@ -420,6 +452,7 @@ class DashboardServer:
 
     def close(self):
         self.stop.set()
+        self.pi_manager.close()
         self.udp.close()
         self.replay.close()
         self.recorder.stop()
