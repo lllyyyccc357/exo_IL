@@ -20,6 +20,42 @@ from .schema import TelemetryPacket, safe_json_loads
 LOG = logging.getLogger(__name__)
 
 
+VALID_REFRESH_SENSORS = ("imu", "imu_left", "imu_right", "motors", "can", "gamepad", "camera", "all")
+
+
+def validate_refresh_sensor(sensor):
+    if not isinstance(sensor, str) or sensor not in VALID_REFRESH_SENSORS:
+        raise ValueError('unknown sensor: '+str(sensor))
+    return sensor
+
+
+def sensor_snapshot(packet, sensor='all', errors=()):
+    validate_refresh_sensor(sensor)
+    def channel(value):
+        age = value.get('age_ms', 0.)
+        valid = bool(value.get('valid', value.get('connected', value.get('enabled', True) and value.get('frame_id', -1) >= 0)))
+        fresh = age < 500
+        return dict(valid=valid, fresh=fresh, age_ms=age, ok=valid and fresh)
+    statuses = {key: channel(getattr(packet, key)) for key in ('imu_left', 'imu_right', 'gamepad', 'camera')}
+    motors = {side: channel(packet.motors[side]) for side in ('left', 'right')}
+    statuses['motors'] = dict(motors, ok=all(v['ok'] for v in motors.values()))
+    statuses['can'] = dict(iface=packet.motors['can_iface'], ok=packet.motors['can_rx_fps'] > 0,
+                           detail='receive activity; hardware binding unknown')
+    statuses['gamepad'].update(connected=packet.gamepad['connected'], device_name=packet.gamepad['device_name'],
+                               detail='connected' if statuses['gamepad']['ok'] else 'stale/disconnected')
+    statuses['camera']['enabled'] = packet.camera['enabled']
+    if not packet.camera['enabled']:
+        statuses['camera'].update(ok=True, detail='OFF')
+    return sensor_result(sensor, statuses, errors)
+
+
+def sensor_result(sensor, statuses, errors=()):
+    keys = list(statuses) if sensor == 'all' else ['imu_left', 'imu_right'] if sensor == 'imu' else [sensor]
+    detail = '; '.join(key+': '+statuses[key].get('detail', 'ready' if statuses[key]['ok'] else 'stale/disconnected') for key in keys)
+    return dict(sensor=sensor, ok=all(statuses[key]['ok'] for key in keys), statuses=statuses,
+                detail=detail, errors=list(errors), refreshed_at_ns=time.monotonic_ns())
+
+
 def angles(acc, quat=None):
     if quat is not None:
         w, x, y, z = quat
@@ -48,6 +84,13 @@ class MockSource:
         self.origin = time.monotonic()
         self.lock = threading.RLock()
         self.camera_enabled = True
+
+    def sensor_status(self, sensor='all'):
+        with self.lock:
+            return sensor_snapshot(self.sample(), sensor)
+
+    def refresh_sensor(self, sensor: str) -> dict:
+        return self.sensor_status(sensor)
 
     def camera_status(self):
         with self.lock:
@@ -217,6 +260,16 @@ class SensorState:
         self.errors = deque(maxlen=32)
         self.recording_control = None
 
+    def sensor_status(self, sensor='all'):
+        with self.lock:
+            return sensor_snapshot(self.sample(), sensor, self.errors)
+
+    def refresh_sensor(self, sensor: str) -> dict:
+        validate_refresh_sensor(sensor)
+        with self.lock:
+            self.errors.clear()
+            return self.sensor_status(sensor)
+
     def camera_status(self) -> dict:
         with self.lock:
             return dict(enabled=self.packet.camera['enabled'], device='/camera/image_raw',
@@ -306,6 +359,8 @@ class RawSource(SensorState):
         self._capture = None
         self.packet.camera['enabled'] = bool(camera_enabled and self.camera_dev != 'none')
         self.recording_control = recording_control
+        self.js_dev, self.can_iface = joystick, can_iface
+        self._can_lock = threading.RLock()
         self.js_fd, self.can_socket = None, None
         self.imu_ids, self.motor_ids = imu_ids, motor_ids
         self.imu_fields = {'left': {}, 'right': {}}
@@ -334,6 +389,103 @@ class RawSource(SensorState):
         if camera and camera != 'none':
             self._thread(lambda: self._camera_loop(camera))
 
+    def _clear_errors(self, prefix):
+        self.errors = deque((e for e in self.errors if not e.lower().startswith(prefix.lower())), maxlen=32)
+
+    def _can_state(self):
+        path = Path('/sys/class/net') / self.can_iface
+        if not path.exists():
+            return False, 'missing'
+        try:
+            # IFF_UP works for CAN devices whose operstate is "unknown".
+            up = bool(int((path / 'flags').read_text().strip(), 16) & 1)
+            return up, 'UP' if up else 'down'
+        except OSError as exc:
+            return False, str(exc)
+
+    def sensor_status(self, sensor='all'):
+        with self._camera_lock, self._can_lock, self.lock:
+            result = super().sensor_status(sensor)
+            statuses = result['statuses']
+            up, detail = self._can_state()
+            bound = self.can_socket is not None
+            statuses['can'].update(up=up, bound=bound, ok=up and bound,
+                                   detail=self.can_iface+' '+detail+(' · bound' if bound else ' · unbound'))
+            for key, prefix in [('can', 'CAN:'), ('gamepad', 'joystick:'), ('camera', 'camera:')]:
+                errors = [e for e in self.errors if e.startswith(prefix)]
+                if errors:
+                    statuses[key].update(error=errors[-1], detail=errors[-1])
+            statuses['camera'].update(self.camera_status())
+            return sensor_result(sensor, statuses, self.errors)
+
+    def refresh_sensor(self, sensor: str) -> dict:
+        validate_refresh_sensor(sensor)
+        # Same lock order as status, capture and receive paths; no CAN writes.
+        with self._camera_lock, self._can_lock, self.lock:
+            if sensor in ('gamepad', 'all'):
+                self._clear_errors('joystick:')
+                self._clear_errors('gamepad:')
+                if self.js_fd is not None:
+                    try:
+                        os.close(self.js_fd)
+                    except OSError:
+                        # A disconnected/already-closed descriptor must not block reopen.
+                        pass
+                    self.js_fd = None
+                self.packet.gamepad.update(connected=False, device_name=self.js_dev,
+                                           axes=[], buttons=[], request=False, revoke=False, estop=False)
+                try:
+                    self.js_fd = os.open(self.js_dev, os.O_RDONLY | os.O_NONBLOCK)
+                    self.packet.gamepad['connected'] = True
+                    for _ in range(256):
+                        try:
+                            frame = os.read(self.js_fd, 8)
+                        except BlockingIOError:
+                            break
+                        if not frame:
+                            raise OSError('joystick disconnected')
+                        self.feed_js(frame)
+                except (OSError, ValueError) as exc:
+                    if self.js_fd is not None:
+                        os.close(self.js_fd)
+                        self.js_fd = None
+                    self.packet.gamepad['connected'] = False
+                    self.errors.append('joystick: '+('not found' if isinstance(exc, FileNotFoundError) else str(exc)))
+            if sensor in ('can', 'motors', 'imu', 'imu_left', 'imu_right', 'all'):
+                self._clear_errors('CAN:')
+                if self.can_socket is not None:
+                    self.can_socket.close()
+                    self.can_socket = None
+                self.packet.motors['can_iface'] = self.can_iface
+                up, detail = self._can_state()
+                try:
+                    if not up:
+                        raise OSError(self.can_iface+' '+detail)
+                    self.can_socket = socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
+                    self.can_socket.setsockopt(socket.SOL_CAN_RAW, 2, struct.pack('=I', 0x1fffffff))
+                    self.can_socket.bind((self.can_iface,))
+                    self.can_socket.setblocking(False)
+                except (OSError, AttributeError) as exc:
+                    if self.can_socket is not None:
+                        self.can_socket.close()
+                        self.can_socket = None
+                    self.errors.append('CAN: '+str(exc))
+            if sensor in ('camera', 'all'):
+                self._clear_errors('camera:')
+                if self._capture is not None:
+                    self._capture.release()
+                    self._capture = None
+                self.times.pop('camera', None)
+                self.packet.camera.pop('jpeg_b64', None)
+                self.packet.camera.update(frame_id=-1, fps=0., age_ms=1e9)
+                if self.packet.camera['enabled'] and self.camera_dev != 'none':
+                    try:
+                        import cv2
+                        self._capture_frame(cv2)
+                    except Exception as exc:
+                        self.errors.append('camera: '+str(exc))
+            return self.sensor_status(sensor)
+
     def _thread(self, target):
         thread = threading.Thread(target=target, daemon=True)
         self.threads.append(thread)
@@ -341,7 +493,7 @@ class RawSource(SensorState):
 
     def _read_loop(self):
         while not self.stop.is_set():
-            with self.lock:
+            with self._can_lock, self.lock:
                 if self.js_fd is not None:
                     for _ in range(256):
                         try:
@@ -352,7 +504,7 @@ class RawSource(SensorState):
                         except BlockingIOError:
                             break
                         except (OSError, ValueError) as exc:
-                            self.errors.append(str(exc))
+                            self.errors.append('joystick: '+str(exc))
                             os.close(self.js_fd)
                             self.js_fd = None
                             self.packet.gamepad['connected'] = False
@@ -365,7 +517,7 @@ class RawSource(SensorState):
                         except BlockingIOError:
                             break
                         except OSError as exc:
-                            self.errors.append(str(exc))
+                            self.errors.append('CAN: '+str(exc))
                             self.can_socket.close()
                             self.can_socket = None
                             break
@@ -464,13 +616,13 @@ class RawSource(SensorState):
         with self._camera_lock:
             if self.stop.is_set() or not self.packet.camera['enabled']:
                 return
-            if self._capture is None:
-                self._capture = cv2.VideoCapture(self.camera_dev, cv2.CAP_V4L2)
-                self._capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
-                self._capture.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-                self._capture.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-                self._capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)
             try:
+                if self._capture is None:
+                    self._capture = cv2.VideoCapture(self.camera_dev, cv2.CAP_V4L2)
+                    self._capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
+                    self._capture.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+                    self._capture.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+                    self._capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)
                 if not self._capture.isOpened():
                     raise RuntimeError('camera could not open '+self.camera_dev)
                 ok, frame = self._capture.read()
@@ -478,8 +630,9 @@ class RawSource(SensorState):
                     raise RuntimeError('camera read failed')
                 self.camera_frame(frame, cv2)
             except Exception:
-                self._capture.release()
-                self._capture = None
+                if self._capture is not None:
+                    self._capture.release()
+                    self._capture = None
                 with self.lock:
                     self.packet.camera.pop('jpeg_b64', None)
                     self.packet.camera.update(fps=0., age_ms=1e9)
@@ -504,7 +657,7 @@ class RawSource(SensorState):
         self.set_camera_enabled(False)
         for thread in self.threads:
             thread.join(timeout=1.)
-        with self.lock:
+        with self._can_lock, self.lock:
             if self.js_fd is not None:
                 os.close(self.js_fd)
                 self.js_fd = None
@@ -542,6 +695,18 @@ class Ros2Source(SensorState):
                                           qos_profile_sensor_data)
         self.thread = threading.Thread(target=self.executor.spin, daemon=True)
         self.thread.start()
+
+    def sensor_status(self, sensor='all'):
+        with self.lock:
+            result = super().sensor_status(sensor)
+            statuses = result['statuses']
+            fresh = any(statuses[key]['ok'] for key in ('imu_left', 'imu_right', 'motors'))
+            statuses['can'].update(ok=fresh, fresh=fresh, bound=None,
+                                   detail='ROS topics '+('fresh' if fresh else 'stale/unavailable')+'; binding not controlled')
+            return sensor_result(sensor, statuses, self.errors)
+
+    def refresh_sensor(self, sensor: str) -> dict:
+        return super().refresh_sensor(sensor)
 
     def receive(self, key, msg):
         with self.lock:

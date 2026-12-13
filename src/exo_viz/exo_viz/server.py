@@ -169,6 +169,28 @@ class DashboardServer:
                 raise RuntimeError('remote recording is active or already started') from exc
             raise ValueError('remote controller returned HTTP '+str(exc.code)) from exc
 
+    def sensors(self, sensor='all', refresh=False):
+        from .rpi_streamer import sensor_snapshot, validate_refresh_sensor
+        validate_refresh_sensor(sensor)
+        remote = None
+        if self.remote_control_url:
+            remote = self._remote('/api/sensors/'+('refresh' if refresh else 'status'),
+                                  'POST' if refresh else 'GET', {'sensor': sensor} if refresh else None)
+        # stats() is TelemetryHistory's live freshness snapshot API.
+        with self.history._lock:
+            snapshot = self.history.stats()
+            latest = self.history.latest
+        packet = TelemetryPacket.from_dict(latest) if latest else TelemetryPacket()
+        for key, value in snapshot['channels'].items():
+            channel = packet.motors[key[6:]] if key.startswith('motor_') else getattr(packet, key)
+            channel['age_ms'] = value['age_ms']
+        local = sensor_snapshot(packet, sensor, packet.hud.get('diagnostics', []))
+        local['statuses']['can'].update(fresh=not snapshot['stale'],
+                                        ok=not snapshot['stale'] and local['statuses']['can']['ok'])
+        return dict(remote if remote is not None else dict(local, ok=True, detail='Local freshness snapshot refreshed'),
+                    controllable=bool(self.remote_control_url), history=snapshot,
+                    channels=snapshot['channels'], local_statuses=local['statuses'])
+
     def camera_control(self, action='status'):
         if self.remote_control_url:
             return dict(self._remote('/api/camera/'+action,
@@ -289,6 +311,8 @@ class DashboardServer:
                 try:
                     if path == '/':
                         return self._send(HTML, mime='text/html; charset=utf-8')
+                    if path == '/api/sensors/status':
+                        return self._send(app.sensors())
                     if path == '/api/camera/status':
                         return self._send(app.camera_control())
                     if path == '/api/record/status':
@@ -349,6 +373,8 @@ class DashboardServer:
                     if not isinstance(data, dict):
                         raise ValueError('JSON object required')
                     path = urlsplit(self.path).path
+                    if path == '/api/sensors/refresh':
+                        return self._send(app.sensors(data.get('sensor', 'all'), refresh=True))
                     if path in ('/api/camera/start', '/api/camera/stop'):
                         return self._send(app.camera_control(path.rsplit('/', 1)[-1]))
                     if path in ('/api/record/start', '/api/record/stop'):

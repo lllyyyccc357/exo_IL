@@ -195,6 +195,8 @@ rate, maximum gap and per-channel freshness (500 ms default stale threshold).
 | GET | `/` | Offline HTML/CSS/JS dashboard |
 | GET | `/api/latest` | Latest packet or `null` |
 | GET | `/api/history` | Rolling packet array, historical JPEGs omitted |
+| GET | `/api/sensors/status` | Pi/dashboard live per-sensor readiness, freshness and errors; dashboard includes local channel snapshot |
+| POST | `/api/sensors/refresh` | `{"sensor":"all"}` (default); targets: imu, imu_left, imu_right, motors, can, gamepad, camera, all. Pi reopens raw devices; dashboard proxies when configured, otherwise reports `controllable: false` with local freshness |
 | GET | `/api/status` | Rate, gap, freshness, errors, replay state |
 | GET | `/api/stream` | SSE `telemetry`: latest, intervening packets, status, generation, epoch |
 | POST | `/api/ingest` | TelemetryPacket JSON → `{"accepted":true}` |
@@ -346,3 +348,8 @@ returns `discarded_empty: true`.
 Remote replay downloads are automatically deleted when another replay loads,
 on return to live, or on dashboard close. Failed loads clean their temporary files
 and preserve the current replay. Downloads never appear in the local archive.
+
+Sensor refresh uses the same Host/Origin/Referer allowlist as other control APIs.
+Unknown targets return HTTP 400. CAN refresh only opens a receive socket and never
+sends frames; binding success does not imply fresh IMU/motor data. Camera refresh
+respects OFF. ROS refresh reports topic freshness without reopening hardware.

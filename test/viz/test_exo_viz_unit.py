@@ -1495,3 +1495,188 @@ assert.equal($('btnCamToggle').textContent,'Stop Camera');
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SensorRefreshTests(unittest.TestCase):
+    def setUp(self):
+        with patch.object(RawSource, '_thread'), patch('exo_viz.rpi_streamer.os.open', side_effect=FileNotFoundError), patch('exo_viz.rpi_streamer.socket.socket', side_effect=OSError):
+            self.source = RawSource()
+
+    def tearDown(self):
+        with patch('exo_viz.rpi_streamer.os.close'):
+            self.source.close()
+
+    def test_gamepad_reconnect_initial_state_and_missing(self):
+        s = self.source
+        with patch('exo_viz.rpi_streamer.os.open', return_value=42) as opened, patch('exo_viz.rpi_streamer.os.close') as closed, patch('exo_viz.rpi_streamer.os.read', side_effect=[struct.pack('<IhBB', 0, 16384, 0x82, 0), BlockingIOError()]):
+            result = s.refresh_sensor('gamepad')
+            self.assertTrue(result['ok'])
+            self.assertAlmostEqual(s.packet.gamepad['axes'][0], 16384/32767)
+            opened.assert_called_once_with(s.js_dev, os.O_RDONLY | os.O_NONBLOCK)
+            closed.assert_not_called()
+            self.assertFalse(any(e.startswith('joystick:') for e in s.errors))
+        with patch('exo_viz.rpi_streamer.os.open', side_effect=FileNotFoundError), patch('exo_viz.rpi_streamer.os.close') as closed:
+            result = s.refresh_sensor('gamepad')
+            closed.assert_called_once_with(42)
+            self.assertFalse(result['ok'])
+            self.assertEqual(result['statuses']['gamepad']['error'], 'joystick: not found')
+            self.assertEqual(s.packet.gamepad['axes'], [])
+
+    def test_gamepad_already_closed_descriptor(self):
+        s = self.source
+        s.js_fd = 41
+        with patch('exo_viz.rpi_streamer.os.close', side_effect=OSError('bad descriptor')), patch('exo_viz.rpi_streamer.os.open', return_value=42), patch('exo_viz.rpi_streamer.os.read', side_effect=BlockingIOError):
+            self.assertTrue(s.refresh_sensor('gamepad')['ok'])
+            self.assertEqual(s.js_fd, 42)
+
+    def test_can_interface_flags(self):
+        s = self.source
+        with patch('exo_viz.rpi_streamer.Path.exists', return_value=False):
+            self.assertEqual(s._can_state(), (False, 'missing'))
+        with patch('exo_viz.rpi_streamer.Path.exists', return_value=True), patch('exo_viz.rpi_streamer.Path.read_text', return_value='0x1'):
+            self.assertEqual(s._can_state(), (True, 'UP'))
+        with patch('exo_viz.rpi_streamer.Path.exists', return_value=True), patch('exo_viz.rpi_streamer.Path.read_text', return_value='0x0'):
+            self.assertEqual(s._can_state(), (False, 'down'))
+
+    def test_can_targets_rebind_receive_only_and_down(self):
+        from unittest.mock import MagicMock
+        s = self.source
+        for target in ('can', 'imu', 'imu_left', 'imu_right', 'motors'):
+            old, new = MagicMock(), MagicMock()
+            s.can_socket = old
+            s.errors.append('CAN: stale')
+            with patch.object(s, '_can_state', return_value=(True, 'UP')), patch('exo_viz.rpi_streamer.socket.socket', return_value=new):
+                result = s.refresh_sensor(target)
+            old.close.assert_called_once()
+            new.bind.assert_called_once_with(('can0',))
+            new.setblocking.assert_called_once_with(False)
+            new.send.assert_not_called()
+            new.sendto.assert_not_called()
+            new.sendall.assert_not_called()
+            self.assertTrue(result['statuses']['can']['bound'])
+            self.assertFalse(result['statuses']['imu_left']['valid'])
+            self.assertFalse(result['statuses']['motors']['left']['valid'])
+            self.assertNotIn('CAN: stale', result['errors'])
+        with patch.object(s, '_can_state', return_value=(False, 'down')), patch('exo_viz.rpi_streamer.socket.socket') as factory:
+            result = s.refresh_sensor('can')
+            self.assertFalse(result['ok'])
+            self.assertIn('down', result['detail'])
+            factory.assert_not_called()
+
+    def test_camera_reopen_off_and_failure(self):
+        from unittest.mock import MagicMock
+        s, cv = self.source, MagicMock()
+        old, new = MagicMock(), MagicMock()
+        s._capture = old
+        cv.VideoCapture.return_value = new
+        new.read.return_value = True, SimpleNamespace(shape=(480, 640, 3))
+        cv.imencode.return_value = True, b'jpeg'
+        s.errors.append('camera: stale')
+        with patch.dict('sys.modules', cv2=cv):
+            result = s.refresh_sensor('camera')
+            self.assertTrue(result['ok'])
+            old.release.assert_called_once()
+            cv.VideoCapture.assert_called_once_with('/dev/video0', cv.CAP_V4L2)
+            new.read.assert_called_once()
+            new.read.return_value = False, None
+            self.assertFalse(s.refresh_sensor('camera')['ok'])
+            self.assertNotIn('jpeg_b64', s.packet.camera)
+            s.set_camera_enabled(False)
+            cv.VideoCapture.reset_mock()
+            result = s.refresh_sensor('camera')
+            self.assertTrue(result['ok'])
+            self.assertFalse(result['statuses']['camera']['enabled'])
+            cv.VideoCapture.assert_not_called()
+
+    def test_all_and_validation_and_ros_freshness(self):
+        s = self.source
+        s.set_camera_enabled(False)
+        with patch('exo_viz.rpi_streamer.os.open', side_effect=FileNotFoundError), patch.object(s, '_can_state', return_value=(False, 'missing')):
+            result = s.refresh_sensor('all')
+        self.assertEqual(set(result['statuses']), {'imu_left', 'imu_right', 'motors', 'can', 'gamepad', 'camera'})
+        self.assertGreater(result['refreshed_at_ns'], 0)
+        ros = Ros2Source.__new__(Ros2Source)
+        SensorState.__init__(ros, 'ros2')
+        ros.errors.append('old diagnostic')
+        ros.receive('joy', SimpleNamespace(axes=[], buttons=[]))
+        self.assertTrue(ros.refresh_sensor('gamepad')['ok'])
+        ros.times['gamepad'] -= 2_000_000_000
+        self.assertFalse(ros.refresh_sensor('gamepad')['ok'])
+        self.assertFalse(ros.errors)
+        for source in (s, ros, MockSource(), SensorState('raw')):
+            for invalid in ('bogus', None, [], 1):
+                with self.assertRaises(ValueError):
+                    source.refresh_sensor(invalid)
+        self.assertTrue(MockSource().refresh_sensor('all')['ok'])
+
+
+class SensorRefreshHttpTests(unittest.TestCase):
+    setUp = RecordingHttpTests.setUp
+    tearDown = RecordingHttpTests.tearDown
+    request = InMemoryHttpTests.request
+
+    def exercise_sensors(self):
+        for sensor in ('imu', 'imu_left', 'imu_right', 'motors', 'can', 'gamepad', 'camera', 'all'):
+            code, _, body = self.request('POST', '/api/sensors/refresh', {'sensor': sensor})
+            self.assertEqual(code, 200)
+            self.assertEqual(json.loads(body)['sensor'], sensor)
+        self.assertEqual(json.loads(self.request('POST', '/api/sensors/refresh', {})[2])['sensor'], 'all')
+        for invalid in ('bogus', None, []):
+            self.assertEqual(self.request('POST', '/api/sensors/refresh', {'sensor': invalid})[0], 400)
+        self.assertEqual(self.request('GET', '/api/sensors/status')[0], 200)
+        for method, endpoint in [('GET', 'status'), ('POST', 'refresh')]:
+            for headers in ({'host': 'evil:8765'}, {'origin': 'http://evil'}, {'referer': 'http://evil/x'}, {'origin': 'null'}):
+                self.assertEqual(self.request(method, '/api/sensors/'+endpoint, {} if method == 'POST' else None, **headers)[0], 403)
+
+    def test_local_freshness(self):
+        self.app.history.append(MockSource().sample(), received_ns=time.monotonic_ns()-2_000_000_000)
+        self.exercise_sensors()
+        result = json.loads(self.request('POST', '/api/sensors/refresh', {})[2])
+        self.assertTrue(result['ok'])
+        self.assertFalse(result['controllable'])
+        self.assertTrue(result['channels']['imu_left']['stale'])
+        self.assertFalse(result['statuses']['imu_left']['fresh'])
+
+    def test_pi_and_remote_proxy(self):
+        laptop = self.app
+        pi = PiControlServer.__new__(PiControlServer)
+        pi.manager, pi.allowed_hosts = laptop.recorder, laptop.allowed_hosts
+        pi.camera_controller = MockSource()
+        self.app = pi
+        try:
+            self.exercise_sensors()
+        finally:
+            self.app = laptop
+        laptop.remote_control_url = 'http://pi:9872'
+        def remote(request, timeout):
+            self.assertTrue(request.full_url.startswith('http://pi:9872/api/sensors/'))
+            self.app = pi
+            try:
+                path = request.full_url.removeprefix('http://pi:9872')
+                code, _, body = self.request(request.method, path, request.data)
+                self.assertEqual(code, 200)
+                return io.BytesIO(body)
+            finally:
+                self.app = laptop
+        with patch('exo_viz.server.urlopen', side_effect=remote) as forwarded:
+            self.exercise_sensors()
+            result = json.loads(self.request('POST', '/api/sensors/refresh', {'sensor': 'gamepad'})[2])
+            self.assertTrue(result['controllable'])
+            self.assertTrue(result['statuses']['gamepad']['connected'])
+            self.assertIn('history', result)
+            self.assertEqual(json.loads(forwarded.call_args.args[0].data), {'sensor': 'gamepad'})
+
+
+class SensorRefreshUiTests(unittest.TestCase):
+    def test_buttons_and_javascript_syntax(self):
+        from exo_viz.static_ui import HTML
+        for name in ('All', 'Imu', 'Motors', 'Gamepad', 'Camera', 'Can'):
+            self.assertIn('id="btnRefresh'+name+'"', HTML)
+            self.assertIn('id="refresh'+name+'Feedback"', HTML)
+        self.assertIn("post('/api/sensors/refresh',{sensor})", HTML)
+        self.assertIn("fetch('/api/status')", HTML)
+        if not shutil.which('node'):
+            self.skipTest('node unavailable')
+        script = HTML.split('<script>', 1)[1].split('</script>', 1)[0]
+        result = subprocess.run(['node', '--check'], input=script, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)

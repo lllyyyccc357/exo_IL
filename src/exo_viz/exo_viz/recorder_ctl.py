@@ -253,6 +253,15 @@ class PiControlServer:
         controller = getattr(self, 'camera_controller', None)
         return controller.camera_status() if controller else dict(enabled=False, device='none', available=False, controllable=False)
 
+    def sensors(self, sensor='all', refresh=False):
+        from .rpi_streamer import RawSource, SensorState, validate_refresh_sensor
+        validate_refresh_sensor(sensor)
+        controller = self.camera_controller
+        if controller is None:
+            return dict(SensorState('raw').sensor_status(sensor), controllable=False)
+        return dict(controller.refresh_sensor(sensor) if refresh else controller.sensor_status(sensor),
+                    controllable=isinstance(controller, RawSource))
+
     @property
     def http_address(self):
         return self.http.server_address
@@ -308,6 +317,10 @@ class PiControlServer:
                         data = safe_json_loads(self.rfile.read(length))
                         if not isinstance(data, dict):
                             raise ValueError('JSON object required')
+                    if self.command == 'GET' and path == '/api/sensors/status':
+                        return self._send(app.sensors())
+                    if self.command == 'POST' and path == '/api/sensors/refresh':
+                        return self._send(app.sensors(data.get('sensor', 'all'), refresh=True))
                     if self.command == 'GET' and path == '/api/camera/status':
                         return self._send(app.camera_status())
                     if self.command == 'POST' and path in ('/api/camera/start', '/api/camera/stop'):
