@@ -1,0 +1,787 @@
+{
+  "seed": 42,
+  "environment": {
+    "torch": "2.14.1+cu126",
+    "python": "3.10.20",
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce GTX 1650"
+  },
+  "rpi_baseline": {
+    "source": "test/yolo/output/rpi_yolo_metrics.json",
+    "sustained_fps": 7.518810194683236,
+    "inference_p95_ms": 124.84238580059353,
+    "over_budget_ms": 24.842385800593533
+  },
+  "vision": [
+    {
+      "name": "LightweightVisionEncoder",
+      "size": 160,
+      "param_count": 40992,
+      "fp32_kb": 160.125,
+      "estimated_mmacs": 22.441984,
+      "estimated_mflops": 44.883968,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 0.5329545,
+          "p95_ms": 0.6253879499999999,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 0.9571615,
+          "p95_ms": 0.9807378,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 0.2120705,
+          "p95_ms": 0.2290468,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 99.37461205
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 99.0192622
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 99.7709532
+        }
+      }
+    },
+    {
+      "name": "LightweightVisionEncoder",
+      "size": 224,
+      "param_count": 40992,
+      "fp32_kb": 160.125,
+      "estimated_mmacs": 43.97056,
+      "estimated_mflops": 87.94112,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 0.70496,
+          "p95_ms": 0.8211433,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 1.580857,
+          "p95_ms": 1.6960432,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 0.2844055,
+          "p95_ms": 0.29633495,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 99.1788567
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 98.3039568
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 99.70366505
+        }
+      }
+    },
+    {
+      "name": "MobileNetV3SmallStyle",
+      "size": 160,
+      "param_count": 103726,
+      "fp32_kb": 405.1796875,
+      "estimated_mmacs": 26.431552,
+      "estimated_mflops": 52.863104,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 2.732844,
+          "p95_ms": 3.1650137,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 3.1274155,
+          "p95_ms": 4.21133575,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 1.881915,
+          "p95_ms": 2.1777151,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 96.8349863
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 95.78866425
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 97.8222849
+        }
+      }
+    },
+    {
+      "name": "MobileNetV3SmallStyle",
+      "size": 224,
+      "param_count": 103726,
+      "fp32_kb": 405.1796875,
+      "estimated_mmacs": 51.759424,
+      "estimated_mflops": 103.518848,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 5.5830705,
+          "p95_ms": 6.807733399999999,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 8.574085,
+          "p95_ms": 9.57244585,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 1.9062685,
+          "p95_ms": 2.02988475,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 93.1922666
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 90.42755415
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 97.97011525
+        }
+      }
+    },
+    {
+      "name": "ShuffleNetV2Style",
+      "size": 160,
+      "param_count": 34420,
+      "fp32_kb": 134.453125,
+      "estimated_mmacs": 6.115776,
+      "estimated_mflops": 12.231552,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 1.379312,
+          "p95_ms": 1.5632686999999998,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 1.725972,
+          "p95_ms": 1.8471884499999998,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 1.131449,
+          "p95_ms": 1.1744261999999999,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 98.4367313
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 98.15281155
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 98.8255738
+        }
+      }
+    },
+    {
+      "name": "ShuffleNetV2Style",
+      "size": 224,
+      "param_count": 34420,
+      "fp32_kb": 134.453125,
+      "estimated_mmacs": 11.963328,
+      "estimated_mflops": 23.926656,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 1.8391685,
+          "p95_ms": 2.1733461,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 2.4318325,
+          "p95_ms": 3.03513295,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 1.1502475,
+          "p95_ms": 1.18732645,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 97.8266539
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 96.96486705
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 98.81267355
+        }
+      }
+    },
+    {
+      "name": "TinyConvNeXtStyle",
+      "size": 160,
+      "param_count": 155536,
+      "fp32_kb": 607.5625,
+      "estimated_mmacs": 30.965376,
+      "estimated_mflops": 61.930752,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 1.3026024999999999,
+          "p95_ms": 1.5594200999999996,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 1.8312625,
+          "p95_ms": 2.07574085,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 0.6173074999999999,
+          "p95_ms": 0.6473067499999999,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 98.4405799
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 97.92425915
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 99.35269325
+        }
+      }
+    },
+    {
+      "name": "TinyConvNeXtStyle",
+      "size": 224,
+      "param_count": 155536,
+      "fp32_kb": 607.5625,
+      "estimated_mmacs": 60.668544,
+      "estimated_mflops": 121.337088,
+      "latency": {
+        "cpu_4t": {
+          "p50_ms": 1.7942485000000001,
+          "p95_ms": 2.2102691,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cpu_1t": {
+          "p50_ms": 2.941384,
+          "p95_ms": 3.2635321,
+          "repeats": 30,
+          "warmup": 5
+        },
+        "cuda": {
+          "p50_ms": 0.7789170000000001,
+          "p95_ms": 0.79496095,
+          "repeats": 30,
+          "warmup": 5
+        }
+      },
+      "slow_loop_budget": {
+        "cpu_4t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 97.7897309
+        },
+        "cpu_1t": {
+          "p95_within_100ms": true,
+          "remaining_ms": 96.7364679
+        },
+        "cuda": {
+          "p95_within_100ms": true,
+          "remaining_ms": 99.20503905
+        }
+      }
+    }
+  ],
+  "fusion": {
+    "train_samples": 264,
+    "test_samples": 132,
+    "train_trial_seeds": [
+      42,
+      1042
+    ],
+    "test_trial_seeds": [
+      2042
+    ],
+    "training_device": "cuda",
+    "probe_updates": 60,
+    "head_updates": 160,
+    "protocol": {
+      "probe_batch": 12,
+      "head_batch": 48,
+      "lr": 0.002,
+      "window_end_indices": [
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280
+      ],
+      "target": "(w,a,d,r)=(0.1+0.8*stair_motion,1+5*stair_motion,0,0)",
+      "error_scales": [
+        1,
+        10,
+        0.25,
+        1
+      ],
+      "head_context": "shared frozen clean-trained fusion",
+      "stale_age_seconds": 0.5,
+      "vision_source": "controller score and age, no RGB"
+    },
+    "corrupted_blocks": 264,
+    "total_test_blocks": 528,
+    "positive_test_fraction": 0.5378788113594055,
+    "modalities": [
+      {
+        "name": "imu",
+        "accuracy": 0.8787878751754761,
+        "normalized_rmse": 0.11412230134010315,
+        "mae_w": 0.13418801128864288,
+        "mae_amplitude_nm": 0.6564324498176575,
+        "mae_phase_cycles": 0.0020381503272801638,
+        "mae_raw_residual": 0.007655443623661995,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 0.171033,
+            "p95_ms": 0.2241190499999999,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 0.13474999999999998,
+            "p95_ms": 0.1651036999999999,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 0.280026,
+            "p95_ms": 0.2960148,
+            "repeats": 30,
+            "warmup": 5
+          }
+        },
+        "slow_loop_budget": {
+          "cpu_4t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 99.77588095
+          },
+          "cpu_1t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 99.8348963
+          },
+          "cuda": {
+            "p95_within_100ms": true,
+            "remaining_ms": 99.7039852
+          }
+        }
+      },
+      {
+        "name": "vision",
+        "accuracy": 0.5378788113594055,
+        "normalized_rmse": 0.23556844890117645,
+        "mae_w": 0.3960917592048645,
+        "mae_amplitude_nm": 2.4759726524353027,
+        "mae_phase_cycles": 0.001547682099044323,
+        "mae_raw_residual": 0.006667367648333311,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 0.147571,
+            "p95_ms": 0.16763755,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 0.125973,
+            "p95_ms": 0.13709975,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 0.2308325,
+            "p95_ms": 0.24325989999999997,
+            "repeats": 30,
+            "warmup": 5
+          }
+        },
+        "slow_loop_budget": {
+          "cpu_4t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 99.83236245
+          },
+          "cpu_1t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 99.86290025
+          },
+          "cuda": {
+            "p95_within_100ms": true,
+            "remaining_ms": 99.7567401
+          }
+        }
+      },
+      {
+        "name": "fusion",
+        "accuracy": 1.0,
+        "normalized_rmse": 0.016663262620568275,
+        "mae_w": 0.008564573712646961,
+        "mae_amplitude_nm": 0.0885050967335701,
+        "mae_phase_cycles": 0.003857680829241872,
+        "mae_raw_residual": 0.01673826575279236,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 1.0275195,
+            "p95_ms": 1.2928834999999999,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 1.396959,
+            "p95_ms": 1.5388652,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 1.256808,
+            "p95_ms": 1.2855656,
+            "repeats": 30,
+            "warmup": 5
+          }
+        },
+        "slow_loop_budget": {
+          "cpu_4t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.7071165
+          },
+          "cpu_1t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.4611348
+          },
+          "cuda": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.7144344
+          }
+        }
+      },
+      {
+        "name": "camera_dropout_50pct",
+        "accuracy": 1.0,
+        "normalized_rmse": 0.03362979367375374,
+        "mae_w": 0.02223237045109272,
+        "mae_amplitude_nm": 0.20254847407341003,
+        "mae_phase_cycles": 0.00525145186111331,
+        "mae_raw_residual": 0.022555118426680565,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 1.0297885,
+            "p95_ms": 1.1886259499999998,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 1.399855,
+            "p95_ms": 1.4990747,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 1.269123,
+            "p95_ms": 1.32671635,
+            "repeats": 30,
+            "warmup": 5
+          }
+        },
+        "slow_loop_budget": {
+          "cpu_4t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.81137405
+          },
+          "cpu_1t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.5009253
+          },
+          "cuda": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.67328365
+          }
+        }
+      },
+      {
+        "name": "stale_500ms_50pct_masked",
+        "accuracy": 1.0,
+        "normalized_rmse": 0.03362979367375374,
+        "mae_w": 0.02223237045109272,
+        "mae_amplitude_nm": 0.20254847407341003,
+        "mae_phase_cycles": 0.00525145186111331,
+        "mae_raw_residual": 0.022555118426680565,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 1.013556,
+            "p95_ms": 1.12617765,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 1.392926,
+            "p95_ms": 1.6905896999999994,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 1.261363,
+            "p95_ms": 1.3175546999999999,
+            "repeats": 30,
+            "warmup": 5
+          }
+        },
+        "slow_loop_budget": {
+          "cpu_4t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.87382235
+          },
+          "cpu_1t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.3094103
+          },
+          "cuda": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.6824453
+          }
+        }
+      },
+      {
+        "name": "stale_500ms_50pct_unmasked",
+        "accuracy": 1.0,
+        "normalized_rmse": 0.01673387922346592,
+        "mae_w": 0.008974389173090458,
+        "mae_amplitude_nm": 0.09356484562158585,
+        "mae_phase_cycles": 0.0037896137218922377,
+        "mae_raw_residual": 0.016495028510689735,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 1.203487,
+            "p95_ms": 1.3120254999999998,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 1.402866,
+            "p95_ms": 1.7654378,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 1.2691435000000002,
+            "p95_ms": 1.30865075,
+            "repeats": 30,
+            "warmup": 5
+          }
+        },
+        "slow_loop_budget": {
+          "cpu_4t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.6879745
+          },
+          "cpu_1t": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.2345622
+          },
+          "cuda": {
+            "p95_within_100ms": true,
+            "remaining_ms": 98.69134925
+          }
+        }
+      }
+    ],
+    "heads": [
+      {
+        "name": "regression",
+        "euler_steps": 0,
+        "param_count": 24768,
+        "normalized_rmse": 0.0034693272318691015,
+        "mae_w": 0.0017140243435278535,
+        "mae_amplitude_nm": 0.020292585715651512,
+        "mae_phase_cycles": 0.0007024981896393001,
+        "mae_raw_residual": 0.0029507246799767017,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 0.09127299999999999,
+            "p95_ms": 0.12275319999999995,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 0.07469,
+            "p95_ms": 0.09043174999999999,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 0.151704,
+            "p95_ms": 0.16822959999999998,
+            "repeats": 30,
+            "warmup": 5
+          }
+        }
+      },
+      {
+        "name": "flow",
+        "euler_steps": 2,
+        "param_count": 86656,
+        "normalized_rmse": 0.4097882807254791,
+        "mae_w": 0.07485122233629227,
+        "mae_amplitude_nm": 1.169319748878479,
+        "mae_phase_cycles": 0.10560143738985062,
+        "mae_raw_residual": 0.4962761700153351,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 0.18773600000000001,
+            "p95_ms": 0.2070968,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 0.154214,
+            "p95_ms": 0.16638275,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 0.4217295,
+            "p95_ms": 0.4403799,
+            "repeats": 30,
+            "warmup": 5
+          }
+        }
+      },
+      {
+        "name": "flow",
+        "euler_steps": 4,
+        "param_count": 86656,
+        "normalized_rmse": 0.4159134030342102,
+        "mae_w": 0.0755326971411705,
+        "mae_amplitude_nm": 1.1713958978652954,
+        "mae_phase_cycles": 0.1068621426820755,
+        "mae_raw_residual": 0.5053638815879822,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 0.300427,
+            "p95_ms": 0.44575115,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 0.268142,
+            "p95_ms": 0.28830775,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 0.7197370000000001,
+            "p95_ms": 0.74457635,
+            "repeats": 30,
+            "warmup": 5
+          }
+        }
+      },
+      {
+        "name": "flow",
+        "euler_steps": 8,
+        "param_count": 86656,
+        "normalized_rmse": 0.4192184507846832,
+        "mae_w": 0.07592808455228806,
+        "mae_amplitude_nm": 1.1735124588012695,
+        "mae_phase_cycles": 0.10766521841287613,
+        "mae_raw_residual": 0.5103638768196106,
+        "latency": {
+          "cpu_4t": {
+            "p50_ms": 0.49745649999999997,
+            "p95_ms": 0.6298731,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cpu_1t": {
+            "p50_ms": 0.507682,
+            "p95_ms": 0.5567436499999999,
+            "repeats": 30,
+            "warmup": 5
+          },
+          "cuda": {
+            "p50_ms": 1.309178,
+            "p95_ms": 1.3521466500000001,
+            "repeats": 30,
+            "warmup": 5
+          }
+        }
+      }
+    ]
+  },
+  "runtime_s": 8.191421630999912,
+  "validation": {
+    "finite_outputs_and_losses": true,
+    "disjoint_trial_splits": true,
+    "within_90s": true
+  }
+}

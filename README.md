@@ -689,5 +689,6 @@ flowchart LR
 | [状态 HUD / Toast](src/exo_hud/README.md) · [硬件启动器](src/exo_hardware/scripts/start_rpi4b_headless.sh) · [AK 台架指南](docs/AK10_9_V3_SETUP_GUIDE.md) | HUD 独立入口、双电机 profile 切换、monitor / control 边界 |
 | [手柄测试](test/gamepad/) · [CAN 测试](test/can/) · [HUD 测试](test/hud/) · [遥测测试](test/viz/) | 4B 接入、环回、被动监听与显示验收 |
 | [眼镜联调](test/README.md) · [视觉压测](test/yolo/README.md) | 独立测试工具及复现方法 |
+| [笔记本离线对比](test/offline_bench/) · [4B 推理实测](test/rpi_bench/RPI4B_SUMMARY.md) | 在笔记本仓库根目录运行 `bash test/rpi_bench/deploy_and_run_rpi.sh --threads 1,4 --iters 30`，仅测 ONNX 推理 |
 | [软件交接](docs/HANDOFF.md) · [4B 实机交接](docs/HANDOFF_20261212.md) · [4B 部署](docs/RPI_SETUP_README.md) | 已完成工作、环境配置及历史测试 |
 | [实验设计](docs/EXPERIMENT_PLAN.md) · [论文源码](paper/main.tex) · [论文初稿](paper/main.pdf) | 数据规模、模型设计、消融与评估协议 |

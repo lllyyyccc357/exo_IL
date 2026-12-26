@@ -1,0 +1,1557 @@
+{
+  "seed": 42,
+  "torch_version": "2.14.1+cu126",
+  "numpy_version": "2.2.6",
+  "part_a": {
+    "cpu_1thread": {
+      "device": "cpu",
+      "device_name": "cpu",
+      "torch_version": "2.14.1+cu126",
+      "batch_size": 1,
+      "warmup_iters": 3,
+      "timed_iters": 20,
+      "modules": {
+        "FastGaitTCN": {
+          "name": "FastGaitTCN",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 51336,
+          "param_kb": 200.531,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.9971,
+          "p50_ms": 0.9389,
+          "p95_ms": 1.2396,
+          "p99_ms": 1.4391,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "TinyIMUStudent": {
+          "name": "TinyIMUStudent",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 935936,
+          "param_kb": 3656.0,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 1.1217,
+          "p50_ms": 1.0878,
+          "p95_ms": 1.2939,
+          "p99_ms": 1.4531,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "LightweightVisionEncoder": {
+          "name": "LightweightVisionEncoder",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 40992,
+          "param_kb": 160.125,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.3162,
+          "p50_ms": 0.3136,
+          "p95_ms": 0.3331,
+          "p99_ms": 0.3348,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "CausalMultimodalFusion": {
+          "name": "CausalMultimodalFusion",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 274688,
+          "param_kb": 1073.0,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 1.2631,
+          "p50_ms": 1.2505,
+          "p95_ms": 1.3193,
+          "p99_ms": 1.3612,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "DualCandidateRegressionHead": {
+          "name": "DualCandidateRegressionHead",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 24768,
+          "param_kb": 96.75,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.0884,
+          "p50_ms": 0.0846,
+          "p95_ms": 0.1114,
+          "p99_ms": 0.1137,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "ConditionalFlowMatchingHead_steps2": {
+          "name": "ConditionalFlowMatchingHead_steps2",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.1341,
+          "p50_ms": 0.1306,
+          "p95_ms": 0.1465,
+          "p99_ms": 0.1529,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "ConditionalFlowMatchingHead_steps4": {
+          "name": "ConditionalFlowMatchingHead_steps4",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.257,
+          "p50_ms": 0.253,
+          "p95_ms": 0.2757,
+          "p99_ms": 0.2758,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "ConditionalFlowMatchingHead_steps8": {
+          "name": "ConditionalFlowMatchingHead_steps8",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.5167,
+          "p50_ms": 0.5104,
+          "p95_ms": 0.5605,
+          "p99_ms": 0.5738,
+          "peak_cuda_mem_mb": 0.0
+        }
+      }
+    },
+    "cpu_4thread": {
+      "device": "cpu",
+      "device_name": "cpu",
+      "torch_version": "2.14.1+cu126",
+      "batch_size": 1,
+      "warmup_iters": 3,
+      "timed_iters": 20,
+      "modules": {
+        "FastGaitTCN": {
+          "name": "FastGaitTCN",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 51336,
+          "param_kb": 200.531,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 1.0055,
+          "p50_ms": 0.9957,
+          "p95_ms": 1.0711,
+          "p99_ms": 1.1137,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "TinyIMUStudent": {
+          "name": "TinyIMUStudent",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 935936,
+          "param_kb": 3656.0,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.9606,
+          "p50_ms": 0.8903,
+          "p95_ms": 1.2502,
+          "p99_ms": 1.3058,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "LightweightVisionEncoder": {
+          "name": "LightweightVisionEncoder",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 40992,
+          "param_kb": 160.125,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.3058,
+          "p50_ms": 0.3014,
+          "p95_ms": 0.3286,
+          "p99_ms": 0.3611,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "CausalMultimodalFusion": {
+          "name": "CausalMultimodalFusion",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 274688,
+          "param_kb": 1073.0,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.8669,
+          "p50_ms": 0.8465,
+          "p95_ms": 0.9636,
+          "p99_ms": 0.9881,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "DualCandidateRegressionHead": {
+          "name": "DualCandidateRegressionHead",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 24768,
+          "param_kb": 96.75,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.0876,
+          "p50_ms": 0.0864,
+          "p95_ms": 0.0931,
+          "p99_ms": 0.098,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "ConditionalFlowMatchingHead_steps2": {
+          "name": "ConditionalFlowMatchingHead_steps2",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.1347,
+          "p50_ms": 0.1333,
+          "p95_ms": 0.1458,
+          "p99_ms": 0.1495,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "ConditionalFlowMatchingHead_steps4": {
+          "name": "ConditionalFlowMatchingHead_steps4",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.2653,
+          "p50_ms": 0.2557,
+          "p95_ms": 0.3089,
+          "p99_ms": 0.342,
+          "peak_cuda_mem_mb": 0.0
+        },
+        "ConditionalFlowMatchingHead_steps8": {
+          "name": "ConditionalFlowMatchingHead_steps8",
+          "device": "cpu",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.5311,
+          "p50_ms": 0.5088,
+          "p95_ms": 0.6384,
+          "p99_ms": 0.6409,
+          "peak_cuda_mem_mb": 0.0
+        }
+      }
+    },
+    "cuda": {
+      "device": "cuda",
+      "device_name": "NVIDIA GeForce GTX 1650",
+      "torch_version": "2.14.1+cu126",
+      "batch_size": 1,
+      "warmup_iters": 3,
+      "timed_iters": 20,
+      "modules": {
+        "FastGaitTCN": {
+          "name": "FastGaitTCN",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 51336,
+          "param_kb": 200.531,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 1.1518,
+          "p50_ms": 1.1149,
+          "p95_ms": 1.4203,
+          "p99_ms": 1.5141,
+          "peak_cuda_mem_mb": 8.4106
+        },
+        "TinyIMUStudent": {
+          "name": "TinyIMUStudent",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 935936,
+          "param_kb": 3656.0,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 1.4325,
+          "p50_ms": 1.3655,
+          "p95_ms": 1.8762,
+          "p99_ms": 2.0167,
+          "peak_cuda_mem_mb": 12.0117
+        },
+        "LightweightVisionEncoder": {
+          "name": "LightweightVisionEncoder",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 40992,
+          "param_kb": 160.125,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.3289,
+          "p50_ms": 0.3165,
+          "p95_ms": 0.3958,
+          "p99_ms": 0.478,
+          "peak_cuda_mem_mb": 12.123
+        },
+        "CausalMultimodalFusion": {
+          "name": "CausalMultimodalFusion",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 274688,
+          "param_kb": 1073.0,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.9884,
+          "p50_ms": 0.9869,
+          "p95_ms": 1.0055,
+          "p99_ms": 1.0154,
+          "peak_cuda_mem_mb": 13.6362
+        },
+        "DualCandidateRegressionHead": {
+          "name": "DualCandidateRegressionHead",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 24768,
+          "param_kb": 96.75,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.1772,
+          "p50_ms": 0.1743,
+          "p95_ms": 0.1925,
+          "p99_ms": 0.1934,
+          "peak_cuda_mem_mb": 13.269
+        },
+        "ConditionalFlowMatchingHead_steps2": {
+          "name": "ConditionalFlowMatchingHead_steps2",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.3832,
+          "p50_ms": 0.3793,
+          "p95_ms": 0.4,
+          "p99_ms": 0.4004,
+          "peak_cuda_mem_mb": 13.603
+        },
+        "ConditionalFlowMatchingHead_steps4": {
+          "name": "ConditionalFlowMatchingHead_steps4",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 0.7195,
+          "p50_ms": 0.7209,
+          "p95_ms": 0.7384,
+          "p99_ms": 0.7638,
+          "peak_cuda_mem_mb": 13.603
+        },
+        "ConditionalFlowMatchingHead_steps8": {
+          "name": "ConditionalFlowMatchingHead_steps8",
+          "device": "cuda",
+          "batch_size": 1,
+          "param_count": 86656,
+          "param_kb": 338.5,
+          "warmup_iters": 3,
+          "timed_iters": 20,
+          "mean_ms": 1.3778,
+          "p50_ms": 1.3727,
+          "p95_ms": 1.4181,
+          "p99_ms": 1.419,
+          "peak_cuda_mem_mb": 13.603
+        }
+      }
+    }
+  },
+  "part_b": {
+    "train_samples": 240,
+    "test_samples": 100,
+    "batch_size": 16,
+    "training_device": "cpu",
+    "training": {
+      "teacher": {
+        "steps": 80,
+        "initial_loss": 3.6292600631713867,
+        "final_loss": 0.05798041820526123
+      },
+      "scratch": {
+        "steps": 80,
+        "initial_loss": 3.332568645477295,
+        "final_loss": 0.11849763989448547
+      },
+      "distilled": {
+        "steps": 80,
+        "initial_loss": 4.590886116027832,
+        "final_loss": 0.19434082508087158
+      }
+    },
+    "test_metrics": {
+      "teacher": {
+        "phase_mae_deg": 7.380227565765381,
+        "toe_off_accuracy": 1.0,
+        "toe_off_macro_f1": 1.0,
+        "toe_off_brier": 0.001555947819724679,
+        "motion_accuracy": 1.0,
+        "motion_macro_f1": 1.0
+      },
+      "scratch": {
+        "phase_mae_deg": 8.487120628356934,
+        "toe_off_accuracy": 0.9850000143051147,
+        "toe_off_macro_f1": 0.9828370376727023,
+        "toe_off_brier": 0.010030102916061878,
+        "motion_accuracy": 1.0,
+        "motion_macro_f1": 1.0
+      },
+      "distilled": {
+        "phase_mae_deg": 8.769271850585938,
+        "toe_off_accuracy": 0.9950000047683716,
+        "toe_off_macro_f1": 0.9943244700473907,
+        "toe_off_brier": 0.0043256850913167,
+        "motion_accuracy": 1.0,
+        "motion_macro_f1": 1.0
+      }
+    },
+    "quantization_engine": "x86",
+    "quantization": {
+      "teacher": {
+        "fp32": {
+          "status": "ok",
+          "state_dict_kb": 207.9013671875,
+          "latency": {
+            "name": "teacher",
+            "device": "cpu",
+            "batch_size": 1,
+            "param_count": 51336,
+            "param_kb": 200.531,
+            "warmup_iters": 3,
+            "timed_iters": 20,
+            "mean_ms": 0.9592,
+            "p50_ms": 0.9579,
+            "p95_ms": 0.9715,
+            "p99_ms": 1.0025,
+            "peak_cuda_mem_mb": 0.0
+          },
+          "test_metrics": {
+            "phase_mae_deg": 7.380227565765381,
+            "toe_off_accuracy": 1.0,
+            "toe_off_macro_f1": 1.0,
+            "toe_off_brier": 0.001555947819724679,
+            "motion_accuracy": 1.0,
+            "motion_macro_f1": 1.0
+          },
+          "quantized_linear_count": 0
+        },
+        "dynamic_int8": {
+          "status": "ok",
+          "state_dict_kb": 207.5712890625,
+          "latency": {
+            "name": "teacher",
+            "device": "cpu",
+            "batch_size": 1,
+            "param_count": 50496,
+            "param_kb": 197.25,
+            "warmup_iters": 3,
+            "timed_iters": 20,
+            "mean_ms": 1.0891,
+            "p50_ms": 1.0821,
+            "p95_ms": 1.1363,
+            "p99_ms": 1.1616,
+            "peak_cuda_mem_mb": 0.0
+          },
+          "test_metrics": {
+            "phase_mae_deg": 7.362679958343506,
+            "toe_off_accuracy": 1.0,
+            "toe_off_macro_f1": 1.0,
+            "toe_off_brier": 0.0015533847035840154,
+            "motion_accuracy": 1.0,
+            "motion_macro_f1": 1.0
+          },
+          "quantized_linear_count": 3
+        }
+      },
+      "scratch": {
+        "fp32": {
+          "status": "ok",
+          "state_dict_kb": 3711.453125,
+          "latency": {
+            "name": "scratch",
+            "device": "cpu",
+            "batch_size": 1,
+            "param_count": 945864,
+            "param_kb": 3694.781,
+            "warmup_iters": 3,
+            "timed_iters": 20,
+            "mean_ms": 1.4755,
+            "p50_ms": 1.4196,
+            "p95_ms": 1.7293,
+            "p99_ms": 1.901,
+            "peak_cuda_mem_mb": 0.0
+          },
+          "test_metrics": {
+            "phase_mae_deg": 8.487120628356934,
+            "toe_off_accuracy": 0.9850000143051147,
+            "toe_off_macro_f1": 0.9828370376727023,
+            "toe_off_brier": 0.010030102916061878,
+            "motion_accuracy": 1.0,
+            "motion_macro_f1": 1.0
+          },
+          "quantized_linear_count": 0
+        },
+        "dynamic_int8": {
+          "status": "ok",
+          "state_dict_kb": 2269.2578125,
+          "latency": {
+            "name": "scratch",
+            "device": "cpu",
+            "batch_size": 1,
+            "param_count": 448512,
+            "param_kb": 1752.0,
+            "warmup_iters": 3,
+            "timed_iters": 20,
+            "mean_ms": 1.7546,
+            "p50_ms": 1.6968,
+            "p95_ms": 2.0057,
+            "p99_ms": 2.0849,
+            "peak_cuda_mem_mb": 0.0
+          },
+          "test_metrics": {
+            "phase_mae_deg": 8.546707153320312,
+            "toe_off_accuracy": 0.9850000143051147,
+            "toe_off_macro_f1": 0.9828370376727023,
+            "toe_off_brier": 0.00991683267056942,
+            "motion_accuracy": 1.0,
+            "motion_macro_f1": 1.0
+          },
+          "quantized_linear_count": 12
+        }
+      },
+      "distilled": {
+        "fp32": {
+          "status": "ok",
+          "state_dict_kb": 3711.453125,
+          "latency": {
+            "name": "distilled",
+            "device": "cpu",
+            "batch_size": 1,
+            "param_count": 945864,
+            "param_kb": 3694.781,
+            "warmup_iters": 3,
+            "timed_iters": 20,
+            "mean_ms": 1.4733,
+            "p50_ms": 1.4233,
+            "p95_ms": 1.8019,
+            "p99_ms": 1.8477,
+            "peak_cuda_mem_mb": 0.0
+          },
+          "test_metrics": {
+            "phase_mae_deg": 8.769272804260254,
+            "toe_off_accuracy": 0.9950000047683716,
+            "toe_off_macro_f1": 0.9943244700473907,
+            "toe_off_brier": 0.004325686022639275,
+            "motion_accuracy": 1.0,
+            "motion_macro_f1": 1.0
+          },
+          "quantized_linear_count": 0
+        },
+        "dynamic_int8": {
+          "status": "ok",
+          "state_dict_kb": 2269.2578125,
+          "latency": {
+            "name": "distilled",
+            "device": "cpu",
+            "batch_size": 1,
+            "param_count": 448512,
+            "param_kb": 1752.0,
+            "warmup_iters": 3,
+            "timed_iters": 20,
+            "mean_ms": 1.74,
+            "p50_ms": 1.6825,
+            "p95_ms": 2.0159,
+            "p99_ms": 2.0722,
+            "peak_cuda_mem_mb": 0.0
+          },
+          "test_metrics": {
+            "phase_mae_deg": 8.758450508117676,
+            "toe_off_accuracy": 0.9950000047683716,
+            "toe_off_macro_f1": 0.9943244700473907,
+            "toe_off_brier": 0.004397486336529255,
+            "motion_accuracy": 1.0,
+            "motion_macro_f1": 1.0
+          },
+          "quantized_linear_count": 12
+        }
+      }
+    },
+    "method": "Identical student initialization and 80 minibatches; supervised fast_loss plus 0.5*kd_loss (1 cosine, .25 feature, .5 task). Frozen trained TCN final hidden features align to student last-patch features; task vectors contain phase, toe probabilities and motion probabilities. Independent test windows never enter optimization or teacher cache."
+  },
+  "part_c": {
+    "config": {
+      "fast_period_ns": 10000000,
+      "slow_period_ns": 100000000,
+      "slow_latency_ns": 20000000,
+      "plan_lifetime_ns": 300000000,
+      "imu_timeout_ns": 50000000,
+      "slow_timeout_ns": 250000000,
+      "torque_limit_nm": 10.0,
+      "rate_limit_nm_s": 60.0,
+      "residual_limit_nm": 1.0,
+      "flow_steps": 8,
+      "seed": 42
+    },
+    "acceptance": {
+      "passed": true,
+      "checks": {
+        "left_lead_stair:finite_bounded": true,
+        "left_lead_stair:slew": true,
+        "left_lead_stair:ready": true,
+        "left_lead_stair:prepare_zero": true,
+        "left_lead_stair:no_false_trigger": true,
+        "left_lead_stair:first_step": true,
+        "right_lead_stair:finite_bounded": true,
+        "right_lead_stair:slew": true,
+        "right_lead_stair:ready": true,
+        "right_lead_stair:prepare_zero": true,
+        "right_lead_stair:no_false_trigger": true,
+        "right_lead_stair:first_step": true,
+        "emergency_stop:finite_bounded": true,
+        "emergency_stop:slew": true,
+        "emergency_stop:ready": true,
+        "emergency_stop:prepare_zero": true,
+        "emergency_stop:no_false_trigger": true,
+        "emergency_stop:first_step": true,
+        "emergency_stop:withdraw_0": true,
+        "left_turn:finite_bounded": true,
+        "left_turn:slew": true,
+        "left_turn:ready": true,
+        "left_turn:prepare_zero": true,
+        "left_turn:no_false_trigger": true,
+        "left_turn:first_step": true,
+        "right_turn:finite_bounded": true,
+        "right_turn:slew": true,
+        "right_turn:ready": true,
+        "right_turn:prepare_zero": true,
+        "right_turn:no_false_trigger": true,
+        "right_turn:first_step": true,
+        "pass_by:finite_bounded": true,
+        "pass_by:slew": true,
+        "pass_by:ready": true,
+        "pass_by:prepare_zero": true,
+        "pass_by:no_false_trigger": true,
+        "pass_by:first_step": true,
+        "visual_occlusion:finite_bounded": true,
+        "visual_occlusion:slew": true,
+        "visual_occlusion:ready": true,
+        "visual_occlusion:prepare_zero": true,
+        "visual_occlusion:no_false_trigger": true,
+        "visual_occlusion:first_step": true,
+        "visual_freeze:finite_bounded": true,
+        "visual_freeze:slew": true,
+        "visual_freeze:ready": true,
+        "visual_freeze:prepare_zero": true,
+        "visual_freeze:no_false_trigger": true,
+        "visual_freeze:first_step": true,
+        "handheld_withdraw:finite_bounded": true,
+        "handheld_withdraw:slew": true,
+        "handheld_withdraw:ready": true,
+        "handheld_withdraw:prepare_zero": true,
+        "handheld_withdraw:no_false_trigger": true,
+        "handheld_withdraw:first_step": true,
+        "handheld_withdraw:withdraw_0": true,
+        "withdraw_recover:finite_bounded": true,
+        "withdraw_recover:slew": true,
+        "withdraw_recover:ready": true,
+        "withdraw_recover:prepare_zero": true,
+        "withdraw_recover:no_false_trigger": true,
+        "withdraw_recover:first_step": true,
+        "withdraw_recover:withdraw_0": true,
+        "imu_dropout:finite_bounded": true,
+        "imu_dropout:slew": true,
+        "imu_dropout:ready": true,
+        "imu_dropout:prepare_zero": true,
+        "imu_dropout:no_false_trigger": true,
+        "imu_dropout:first_step": true,
+        "slow_timeout:finite_bounded": true,
+        "slow_timeout:slew": true,
+        "slow_timeout:ready": true,
+        "slow_timeout:prepare_zero": true,
+        "slow_timeout:no_false_trigger": true,
+        "slow_timeout:first_step": true,
+        "recovery:new_plan": true,
+        "imu_dropout:watchdog_zero": true,
+        "slow_timeout:watchdog_zero": true
+      },
+      "failed": []
+    },
+    "deterministic_repeat_equal": true,
+    "policy": "SyntheticBaselinePolicy (not the Part B models)",
+    "scenarios": {
+      "left_lead_stair": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 27.36446965045078,
+        "total_variation_nm": 122.96477184000003,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.0,
+            "from": "PREPARE",
+            "to": "ACTIVE"
+          }
+        ],
+        "transition_count": 3,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 68,
+          "ACTIVE": 200
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 68,
+          "confirmed": 200
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          3.131936794624968,
+          1.1298631946249476
+        ],
+        "evaluation": {
+          "first_step_error_ns": 0,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "left_lead_stair:finite_bounded": true,
+          "left_lead_stair:slew": true,
+          "left_lead_stair:ready": true,
+          "left_lead_stair:prepare_zero": true,
+          "left_lead_stair:no_false_trigger": true,
+          "left_lead_stair:first_step": true
+        },
+        "passed": true
+      },
+      "right_lead_stair": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 27.099261267341873,
+        "total_variation_nm": 121.7594368,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.0,
+            "from": "PREPARE",
+            "to": "ACTIVE"
+          }
+        ],
+        "transition_count": 3,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 68,
+          "ACTIVE": 200
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 68,
+          "confirmed": 200
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          1.0001531146249638,
+          -0.9965854453750559
+        ],
+        "evaluation": {
+          "first_step_error_ns": 0,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "right_lead_stair:finite_bounded": true,
+          "right_lead_stair:slew": true,
+          "right_lead_stair:ready": true,
+          "right_lead_stair:prepare_zero": true,
+          "right_lead_stair:no_false_trigger": true,
+          "right_lead_stair:first_step": true
+        },
+        "passed": true
+      },
+      "emergency_stop": {
+        "peak_torque_nm": 0.0,
+        "cap_margin_nm": 10.0,
+        "peak_rate_nm_s": 0.0,
+        "rms_rate_nm_s": 0.0,
+        "total_variation_nm": 0.0,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.5,
+            "from": "PREPARE",
+            "to": "FAULT"
+          }
+        ],
+        "transition_count": 3,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 118,
+          "FAULT": 150
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 148,
+          "emergency": 150
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 118,
+          "fault": 150
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          0.0,
+          0.0
+        ],
+        "evaluation": {
+          "first_step_error_ns": null,
+          "prepare_lead_ns": null,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [
+            {
+              "event_ns": 1500000000,
+              "intent_to_gate_ns": 0,
+              "gate_to_zero_ns": 0,
+              "total_ns": 0
+            }
+          ],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 0.0
+        },
+        "checks": {
+          "emergency_stop:finite_bounded": true,
+          "emergency_stop:slew": true,
+          "emergency_stop:ready": true,
+          "emergency_stop:prepare_zero": true,
+          "emergency_stop:no_false_trigger": true,
+          "emergency_stop:first_step": true,
+          "emergency_stop:withdraw_0": true
+        },
+        "passed": true
+      },
+      "left_turn": {
+        "peak_torque_nm": 0.0,
+        "cap_margin_nm": 10.0,
+        "peak_rate_nm_s": 0.0,
+        "rms_rate_nm_s": 0.0,
+        "total_variation_nm": 0.0,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          }
+        ],
+        "transition_count": 2,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 268
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 268
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          0.0,
+          0.0
+        ],
+        "evaluation": {
+          "first_step_error_ns": null,
+          "prepare_lead_ns": null,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 0.0
+        },
+        "checks": {
+          "left_turn:finite_bounded": true,
+          "left_turn:slew": true,
+          "left_turn:ready": true,
+          "left_turn:prepare_zero": true,
+          "left_turn:no_false_trigger": true,
+          "left_turn:first_step": true
+        },
+        "passed": true
+      },
+      "right_turn": {
+        "peak_torque_nm": 0.0,
+        "cap_margin_nm": 10.0,
+        "peak_rate_nm_s": 0.0,
+        "rms_rate_nm_s": 0.0,
+        "total_variation_nm": 0.0,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          }
+        ],
+        "transition_count": 2,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 268
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 268
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          0.0,
+          0.0
+        ],
+        "evaluation": {
+          "first_step_error_ns": null,
+          "prepare_lead_ns": null,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 0.0
+        },
+        "checks": {
+          "right_turn:finite_bounded": true,
+          "right_turn:slew": true,
+          "right_turn:ready": true,
+          "right_turn:prepare_zero": true,
+          "right_turn:no_false_trigger": true,
+          "right_turn:first_step": true
+        },
+        "passed": true
+      },
+      "pass_by": {
+        "peak_torque_nm": 0.0,
+        "cap_margin_nm": 10.0,
+        "peak_rate_nm_s": 0.0,
+        "rms_rate_nm_s": 0.0,
+        "total_variation_nm": 0.0,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          }
+        ],
+        "transition_count": 2,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 268
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 268
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          0.0,
+          0.0
+        ],
+        "evaluation": {
+          "first_step_error_ns": null,
+          "prepare_lead_ns": null,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 0.0
+        },
+        "checks": {
+          "pass_by:finite_bounded": true,
+          "pass_by:slew": true,
+          "pass_by:ready": true,
+          "pass_by:prepare_zero": true,
+          "pass_by:no_false_trigger": true,
+          "pass_by:first_step": true
+        },
+        "passed": true
+      },
+      "visual_occlusion": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 24.285579375730673,
+        "total_variation_nm": 91.11135232000001,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 0.7200000000000001,
+            "from": "PREPARE",
+            "to": "IDLE"
+          },
+          {
+            "time_s": 1.62,
+            "from": "IDLE",
+            "to": "ACTIVE"
+          }
+        ],
+        "transition_count": 4,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 40,
+          "IDLE": 90,
+          "ACTIVE": 138
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 40,
+          "idle": 90,
+          "confirmed": 138
+        },
+        "camera_invalid_ticks": 90,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          3.131936794624968,
+          1.1298631946249476
+        ],
+        "evaluation": {
+          "first_step_error_ns": 620000000,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "visual_occlusion:finite_bounded": true,
+          "visual_occlusion:slew": true,
+          "visual_occlusion:ready": true,
+          "visual_occlusion:prepare_zero": true,
+          "visual_occlusion:no_false_trigger": true,
+          "visual_occlusion:first_step": true
+        },
+        "passed": true
+      },
+      "visual_freeze": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 27.36446965045078,
+        "total_variation_nm": 122.96477184000003,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.0,
+            "from": "PREPARE",
+            "to": "ACTIVE"
+          }
+        ],
+        "transition_count": 3,
+        "state_ticks": {
+          "WITHDRAW": 2,
+          "RECOVER": 30,
+          "PREPARE": 68,
+          "ACTIVE": 200
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 2,
+          "recover": 30,
+          "prepare": 68,
+          "confirmed": 200
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 209,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          3.131936794624968,
+          1.1298631946249476
+        ],
+        "evaluation": {
+          "first_step_error_ns": 0,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "visual_freeze:finite_bounded": true,
+          "visual_freeze:slew": true,
+          "visual_freeze:ready": true,
+          "visual_freeze:prepare_zero": true,
+          "visual_freeze:no_false_trigger": true,
+          "visual_freeze:first_step": true
+        },
+        "passed": true
+      },
+      "handheld_withdraw": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 15.523949777927013,
+        "total_variation_nm": 35.13415168,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.0,
+            "from": "PREPARE",
+            "to": "ACTIVE"
+          },
+          {
+            "time_s": 1.5,
+            "from": "ACTIVE",
+            "to": "WITHDRAW"
+          }
+        ],
+        "transition_count": 4,
+        "state_ticks": {
+          "WITHDRAW": 152,
+          "RECOVER": 30,
+          "PREPARE": 68,
+          "ACTIVE": 50
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 152,
+          "recover": 30,
+          "prepare": 68,
+          "confirmed": 50
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          0.0,
+          0.0
+        ],
+        "evaluation": {
+          "first_step_error_ns": 0,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [
+            {
+              "event_ns": 1500000000,
+              "intent_to_gate_ns": 0,
+              "gate_to_zero_ns": 10000000,
+              "total_ns": 10000000
+            }
+          ],
+          "unexpected_abs_torque_nm_s": 0.007967385600000007,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "handheld_withdraw:finite_bounded": true,
+          "handheld_withdraw:slew": true,
+          "handheld_withdraw:ready": true,
+          "handheld_withdraw:prepare_zero": true,
+          "handheld_withdraw:no_false_trigger": true,
+          "handheld_withdraw:first_step": true,
+          "handheld_withdraw:withdraw_0": true
+        },
+        "passed": true
+      },
+      "withdraw_recover": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 25.147857674909115,
+        "total_variation_nm": 97.01757440000003,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.0,
+            "from": "PREPARE",
+            "to": "ACTIVE"
+          },
+          {
+            "time_s": 1.5,
+            "from": "ACTIVE",
+            "to": "WITHDRAW"
+          },
+          {
+            "time_s": 2.0,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 2.02,
+            "from": "RECOVER",
+            "to": "ACTIVE"
+          }
+        ],
+        "transition_count": 6,
+        "state_ticks": {
+          "WITHDRAW": 52,
+          "RECOVER": 32,
+          "PREPARE": 68,
+          "ACTIVE": 148
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 298
+        },
+        "gate_reason_ticks": {
+          "withdraw": 52,
+          "recover": 32,
+          "prepare": 68,
+          "confirmed": 148
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          3.131936794624968,
+          1.1298631946249476
+        ],
+        "evaluation": {
+          "first_step_error_ns": 0,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [
+            {
+              "event_ns": 1500000000,
+              "intent_to_gate_ns": 0,
+              "gate_to_zero_ns": 10000000,
+              "total_ns": 10000000
+            }
+          ],
+          "unexpected_abs_torque_nm_s": 0.007967385600000007,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "withdraw_recover:finite_bounded": true,
+          "withdraw_recover:slew": true,
+          "withdraw_recover:ready": true,
+          "withdraw_recover:prepare_zero": true,
+          "withdraw_recover:no_false_trigger": true,
+          "withdraw_recover:first_step": true,
+          "withdraw_recover:withdraw_0": true,
+          "recovery:new_plan": true
+        },
+        "passed": true
+      },
+      "imu_dropout": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 15.523949777927013,
+        "total_variation_nm": 35.13415168,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.0,
+            "from": "PREPARE",
+            "to": "ACTIVE"
+          },
+          {
+            "time_s": 1.5,
+            "from": "ACTIVE",
+            "to": "WITHDRAW"
+          },
+          {
+            "time_s": 1.51,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 1.55,
+            "from": "RECOVER",
+            "to": "WITHDRAW"
+          }
+        ],
+        "transition_count": 6,
+        "state_ticks": {
+          "WITHDRAW": 148,
+          "RECOVER": 34,
+          "PREPARE": 68,
+          "ACTIVE": 50
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 2,
+          "ok": 153,
+          "imu_timeout": 145
+        },
+        "gate_reason_ticks": {
+          "withdraw": 148,
+          "recover": 34,
+          "prepare": 68,
+          "confirmed": 50
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 150,
+        "slow_unavailable_ticks": 0,
+        "terminal_torque_nm": [
+          0.0,
+          0.0
+        ],
+        "evaluation": {
+          "first_step_error_ns": 0,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "imu_dropout:finite_bounded": true,
+          "imu_dropout:slew": true,
+          "imu_dropout:ready": true,
+          "imu_dropout:prepare_zero": true,
+          "imu_dropout:no_false_trigger": true,
+          "imu_dropout:first_step": true,
+          "imu_dropout:watchdog_zero": true
+        },
+        "passed": true
+      },
+      "slow_timeout": {
+        "peak_torque_nm": 8.154411034624955,
+        "cap_margin_nm": 1.845588965375045,
+        "peak_rate_nm_s": 60.00000000000001,
+        "rms_rate_nm_s": 21.063887793138846,
+        "total_variation_nm": 59.882736640000005,
+        "transitions": [
+          {
+            "time_s": 0.02,
+            "from": "WITHDRAW",
+            "to": "RECOVER"
+          },
+          {
+            "time_s": 0.32,
+            "from": "RECOVER",
+            "to": "PREPARE"
+          },
+          {
+            "time_s": 1.0,
+            "from": "PREPARE",
+            "to": "ACTIVE"
+          },
+          {
+            "time_s": 1.6800000000000002,
+            "from": "ACTIVE",
+            "to": "WITHDRAW"
+          }
+        ],
+        "transition_count": 4,
+        "state_ticks": {
+          "WITHDRAW": 134,
+          "RECOVER": 30,
+          "PREPARE": 68,
+          "ACTIVE": 68
+        },
+        "safety_reason_ticks": {
+          "slow_timeout": 134,
+          "ok": 166
+        },
+        "gate_reason_ticks": {
+          "withdraw": 134,
+          "recover": 30,
+          "prepare": 68,
+          "confirmed": 68
+        },
+        "camera_invalid_ticks": 0,
+        "camera_stale_ticks": 0,
+        "imu_invalid_ticks": 0,
+        "slow_unavailable_ticks": 150,
+        "terminal_torque_nm": [
+          0.0,
+          0.0
+        ],
+        "evaluation": {
+          "first_step_error_ns": 0,
+          "prepare_lead_ns": 680000000,
+          "missed_first_step": false,
+          "non_stair_false_trigger": false,
+          "withdrawal": [],
+          "unexpected_abs_torque_nm_s": 0.0,
+          "peak_abs_torque_nm": 8.154411034624955
+        },
+        "checks": {
+          "slow_timeout:finite_bounded": true,
+          "slow_timeout:slew": true,
+          "slow_timeout:ready": true,
+          "slow_timeout:prepare_zero": true,
+          "slow_timeout:no_false_trigger": true,
+          "slow_timeout:first_step": true,
+          "slow_timeout:watchdog_zero": true
+        },
+        "passed": true
+      }
+    }
+  },
+  "runtime_seconds": 10.413439075999804
+}

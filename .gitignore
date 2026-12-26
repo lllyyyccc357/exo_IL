@@ -24,3 +24,7 @@ exo_IL_handoff_20261211.zip
 test/yolo/weights/*.pt
 test/yolo/weights/*.onnx
 third_party/
+
+# Local Raspberry Pi benchmark exports and temporary deployment copies
+test/rpi_bench/exported_onnx/
+test/rpi_bench/.deploy.*/
